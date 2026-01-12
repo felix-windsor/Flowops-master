@@ -1,0 +1,145 @@
+server:
+  port: 38080
+  shutdown: graceful
+  tomcat:
+    connection-timeout: ${FLOWOPS_HTTP_CONNECTION_TIMEOUT:5s}
+    keep-alive-timeout: ${FLOWOPS_HTTP_KEEP_ALIVE_TIMEOUT:20s}
+    max-keep-alive-requests: ${FLOWOPS_HTTP_MAX_KEEP_ALIVE_REQUESTS:100}
+    max-connections: ${FLOWOPS_HTTP_MAX_CONNECTIONS:4096}
+    accept-count: ${FLOWOPS_HTTP_ACCEPT_COUNT:100}
+    threads:
+      max: ${FLOWOPS_HTTP_MAX_THREADS:100}
+      min-spare: ${FLOWOPS_HTTP_MIN_SPARE_THREADS:10}
+  compression:
+    enabled: true
+    min-response-size: 1KB
+    mime-types: application/json,text/plain,text/html,text/css,application/javascript
+
+debug: false
+
+spring:
+  application:
+    name: flowops-backend
+  lifecycle:
+    timeout-per-shutdown-phase: ${FLOWOPS_SHUTDOWN_TIMEOUT:30s}
+  datasource:
+    url: ${FLOWOPS_DATASOURCE_URL:jdbc:postgresql://localhost:5432/flowops}
+    username: ${FLOWOPS_DATASOURCE_USERNAME:flowops}
+    password: ${FLOWOPS_DATASOURCE_PASSWORD:flowops}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${FLOWOPS_DB_POOL_MAX_SIZE:10}
+      minimum-idle: ${FLOWOPS_DB_POOL_MIN_IDLE:2}
+      connection-timeout: ${FLOWOPS_DB_POOL_CONNECTION_TIMEOUT_MS:5000}
+      validation-timeout: ${FLOWOPS_DB_POOL_VALIDATION_TIMEOUT_MS:2000}
+      idle-timeout: ${FLOWOPS_DB_POOL_IDLE_TIMEOUT_MS:600000}
+      max-lifetime: ${FLOWOPS_DB_POOL_MAX_LIFETIME_MS:1800000}
+      keepalive-time: ${FLOWOPS_DB_POOL_KEEPALIVE_MS:120000}
+      leak-detection-threshold: ${FLOWOPS_DB_POOL_LEAK_DETECTION_MS:0}
+      initialization-fail-timeout: 30000
+      data-source-properties:
+        connectTimeout: ${FLOWOPS_DB_CONNECT_TIMEOUT_SECONDS:5}
+        socketTimeout: ${FLOWOPS_DB_SOCKET_TIMEOUT_SECONDS:30}
+        tcpKeepAlive: true
+        ApplicationName: flowops-backend
+  flyway:
+    enabled: ${FLOWOPS_FLYWAY_ENABLED:true}
+    baseline-on-migrate: true
+    baseline-version: 0
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 90MB
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,db
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+
+flowops:
+  product:
+    mode: ${FLOWOPS_PRODUCT_MODE:internal-module}
+    modules:
+      household-enabled: ${FLOWOPS_MODULE_HOUSEHOLD_ENABLED:false}
+      people-core-enabled: ${FLOWOPS_MODULE_PEOPLE_CORE_ENABLED:true}
+      workforce-cost-enabled: ${FLOWOPS_MODULE_WORKFORCE_COST_ENABLED:true}
+      talent-suite-enabled: ${FLOWOPS_MODULE_TALENT_SUITE_ENABLED:false}
+      tax-workspace-enabled: ${FLOWOPS_MODULE_TAX_WORKSPACE_ENABLED:false}
+      policy-center-enabled: ${FLOWOPS_MODULE_POLICY_CENTER_ENABLED:false}
+      backup-ui-enabled: ${FLOWOPS_MODULE_BACKUP_UI_ENABLED:false}
+  runtime:
+    environment: ${FLOWOPS_RUNTIME_ENVIRONMENT:local}
+    single-instance-guard-enabled: ${FLOWOPS_SINGLE_INSTANCE_GUARD_ENABLED:true}
+  schema:
+    compatibility-enabled: ${FLOWOPS_SCHEMA_COMPATIBILITY_ENABLED:true}
+  bootstrap:
+    mode: ${FLOWOPS_BOOTSTRAP_MODE:demo}
+    admin-email: ${FLOWOPS_BOOTSTRAP_ADMIN_EMAIL:admin@flowops.local}
+    admin-password: ${FLOWOPS_BOOTSTRAP_ADMIN_PASSWORD:123456}
+    admin-nickname: ${FLOWOPS_BOOTSTRAP_ADMIN_NICKNAME:FlowOps 公司管理员}
+    company-name: ${FLOWOPS_BOOTSTRAP_COMPANY_NAME:我的公司}
+    company-credit-code: ${FLOWOPS_BOOTSTRAP_COMPANY_CREDIT_CODE:}
+    company-industry: ${FLOWOPS_BOOTSTRAP_COMPANY_INDUSTRY:未设置}
+    company-taxpayer-type: ${FLOWOPS_BOOTSTRAP_COMPANY_TAXPAYER_TYPE:未设置}
+    company-currency: ${FLOWOPS_BOOTSTRAP_COMPANY_CURRENCY:CNY}
+  registration:
+    mode: ${FLOWOPS_REGISTRATION_MODE:open}
+  security:
+    cors:
+      allowed-origins: ${FLOWOPS_ALLOWED_ORIGINS:http://localhost:33000,http://127.0.0.1:33000}
+    auth:
+      max-failed-attempts: ${FLOWOPS_AUTH_MAX_FAILED_ATTEMPTS:5}
+      max-failed-attempts-per-source: ${FLOWOPS_AUTH_MAX_FAILED_ATTEMPTS_PER_SOURCE:50}
+      failure-window-minutes: ${FLOWOPS_AUTH_FAILURE_WINDOW_MINUTES:15}
+      lock-minutes: ${FLOWOPS_AUTH_LOCK_MINUTES:15}
+    password:
+      min-length: ${FLOWOPS_PASSWORD_MIN_LENGTH:12}
+      require-complexity: ${FLOWOPS_PASSWORD_REQUIRE_COMPLEXITY:false}
+  outbox:
+    enabled: ${FLOWOPS_OUTBOX_ENABLED:true}
+    consumer:
+      enabled: ${FLOWOPS_OUTBOX_CONSUMER_ENABLED:true}
+      fixed-delay-ms: ${FLOWOPS_OUTBOX_CONSUMER_FIXED_DELAY_MS:5000}
+      batch-size: ${FLOWOPS_OUTBOX_CONSUMER_BATCH_SIZE:20}
+      max-attempts: ${FLOWOPS_OUTBOX_CONSUMER_MAX_ATTEMPTS:8}
+      stale-lock-minutes: ${FLOWOPS_OUTBOX_CONSUMER_STALE_LOCK_MINUTES:10}
+  notifications:
+    enabled: ${FLOWOPS_NOTIFICATIONS_ENABLED:true}
+    reminder:
+      enabled: ${FLOWOPS_NOTIFICATION_REMINDERS_ENABLED:true}
+      fixed-delay-ms: ${FLOWOPS_NOTIFICATION_REMINDER_FIXED_DELAY_MS:60000}
+      tax-lookahead-days: ${FLOWOPS_NOTIFICATION_TAX_LOOKAHEAD_DAYS:7}
+      people-lookahead-days: ${FLOWOPS_NOTIFICATION_PEOPLE_LOOKAHEAD_DAYS:14}
+      receipt-lookahead-days: ${FLOWOPS_NOTIFICATION_RECEIPT_LOOKAHEAD_DAYS:7}
+    delivery:
+      enabled: ${FLOWOPS_NOTIFICATION_DELIVERY_ENABLED:true}
+      fixed-delay-ms: ${FLOWOPS_NOTIFICATION_DELIVERY_FIXED_DELAY_MS:10000}
+      batch-size: ${FLOWOPS_NOTIFICATION_DELIVERY_BATCH_SIZE:20}
+      max-attempts: ${FLOWOPS_NOTIFICATION_DELIVERY_MAX_ATTEMPTS:6}
+      stale-lock-minutes: ${FLOWOPS_NOTIFICATION_DELIVERY_STALE_LOCK_MINUTES:10}
+      timeout-seconds: ${FLOWOPS_NOTIFICATION_DELIVERY_TIMEOUT_SECONDS:5}
+  object-storage:
+    enabled: ${FLOWOPS_OBJECT_STORAGE_ENABLED:false}
+    provider: minio
+    endpoint: ${FLOWOPS_MINIO_ENDPOINT:http://localhost:9000}
+    access-key: ${FLOWOPS_MINIO_ACCESS_KEY:minioadmin}
+    secret-key: ${FLOWOPS_MINIO_SECRET_KEY:minioadmin}
+    bucket: ${FLOWOPS_MINIO_BUCKET:flowops}
+    region: ${FLOWOPS_MINIO_REGION:us-east-1}
+    external-url: ${FLOWOPS_MINIO_EXTERNAL_URL:}
+    presigned-url-expiry-seconds: ${FLOWOPS_MINIO_PRESIGNED_URL_EXPIRY_SECONDS:600}
+
+logging:
+  level:
+    root: INFO

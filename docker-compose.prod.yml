@@ -1,0 +1,244 @@
+name: ${FLOWOPS_COMPOSE_PROJECT_NAME:-flowops-prod}
+
+x-default-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: ${FLOWOPS_LOG_MAX_SIZE:-20m}
+    max-file: ${FLOWOPS_LOG_MAX_FILES:-5}
+
+services:
+  caddy:
+    image: caddy:${FLOWOPS_CADDY_VERSION:-2.11.4-alpine}
+    restart: unless-stopped
+    init: true
+    stop_grace_period: ${FLOWOPS_CADDY_STOP_GRACE_PERIOD:-20s}
+    cpus: "${FLOWOPS_CADDY_CPUS:-0.50}"
+    mem_limit: ${FLOWOPS_CADDY_MEMORY_LIMIT:-256m}
+    pids_limit: ${FLOWOPS_CADDY_PIDS_LIMIT:-128}
+    logging: *default-logging
+    environment:
+      FLOWOPS_PUBLIC_HOST: ${FLOWOPS_PUBLIC_HOST:?FLOWOPS_PUBLIC_HOST is required}
+      FLOWOPS_TLS_EMAIL: ${FLOWOPS_TLS_EMAIL:?FLOWOPS_TLS_EMAIL is required}
+      FLOWOPS_MINIO_BUCKET: ${FLOWOPS_MINIO_BUCKET:-flowops}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - flowops-caddy-data:/data
+      - flowops-caddy-config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: flowops-backend:prod
+    restart: unless-stopped
+    init: true
+    stop_grace_period: ${FLOWOPS_BACKEND_STOP_GRACE_PERIOD:-45s}
+    cpus: "${FLOWOPS_BACKEND_CPUS:-2.0}"
+    mem_limit: ${FLOWOPS_BACKEND_MEMORY_LIMIT:-1536m}
+    pids_limit: ${FLOWOPS_BACKEND_PIDS_LIMIT:-256}
+    logging: *default-logging
+    environment:
+      JAVA_TOOL_OPTIONS: "${FLOWOPS_JAVA_TOOL_OPTIONS:--XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=70.0 -XX:+ExitOnOutOfMemoryError}"
+      FLOWOPS_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${FLOWOPS_POSTGRES_DB:?FLOWOPS_POSTGRES_DB is required}
+      FLOWOPS_DATASOURCE_USERNAME: ${FLOWOPS_POSTGRES_USER:?FLOWOPS_POSTGRES_USER is required}
+      FLOWOPS_DATASOURCE_PASSWORD: ${FLOWOPS_POSTGRES_PASSWORD:?FLOWOPS_POSTGRES_PASSWORD is required}
+      FLOWOPS_PRODUCT_MODE: ${FLOWOPS_PRODUCT_MODE:-internal-module}
+      FLOWOPS_MODULE_HOUSEHOLD_ENABLED: ${FLOWOPS_MODULE_HOUSEHOLD_ENABLED:-false}
+      FLOWOPS_MODULE_PEOPLE_CORE_ENABLED: ${FLOWOPS_MODULE_PEOPLE_CORE_ENABLED:-true}
+      FLOWOPS_MODULE_WORKFORCE_COST_ENABLED: ${FLOWOPS_MODULE_WORKFORCE_COST_ENABLED:-true}
+      FLOWOPS_MODULE_TALENT_SUITE_ENABLED: ${FLOWOPS_MODULE_TALENT_SUITE_ENABLED:-false}
+      FLOWOPS_MODULE_TAX_WORKSPACE_ENABLED: ${FLOWOPS_MODULE_TAX_WORKSPACE_ENABLED:-false}
+      FLOWOPS_MODULE_POLICY_CENTER_ENABLED: ${FLOWOPS_MODULE_POLICY_CENTER_ENABLED:-false}
+      FLOWOPS_MODULE_BACKUP_UI_ENABLED: ${FLOWOPS_MODULE_BACKUP_UI_ENABLED:-false}
+      FLOWOPS_RUNTIME_ENVIRONMENT: ${FLOWOPS_RUNTIME_ENVIRONMENT:-production}
+      FLOWOPS_SINGLE_INSTANCE_GUARD_ENABLED: "true"
+      FLOWOPS_SCHEMA_COMPATIBILITY_ENABLED: ${FLOWOPS_SCHEMA_COMPATIBILITY_ENABLED:-false}
+      FLOWOPS_DB_POOL_MAX_SIZE: ${FLOWOPS_DB_POOL_MAX_SIZE:-20}
+      FLOWOPS_DB_POOL_MIN_IDLE: ${FLOWOPS_DB_POOL_MIN_IDLE:-4}
+      FLOWOPS_DB_POOL_CONNECTION_TIMEOUT_MS: ${FLOWOPS_DB_POOL_CONNECTION_TIMEOUT_MS:-5000}
+      FLOWOPS_DB_POOL_VALIDATION_TIMEOUT_MS: ${FLOWOPS_DB_POOL_VALIDATION_TIMEOUT_MS:-2000}
+      FLOWOPS_DB_POOL_IDLE_TIMEOUT_MS: ${FLOWOPS_DB_POOL_IDLE_TIMEOUT_MS:-600000}
+      FLOWOPS_DB_POOL_MAX_LIFETIME_MS: ${FLOWOPS_DB_POOL_MAX_LIFETIME_MS:-1800000}
+      FLOWOPS_DB_POOL_KEEPALIVE_MS: ${FLOWOPS_DB_POOL_KEEPALIVE_MS:-120000}
+      FLOWOPS_DB_POOL_LEAK_DETECTION_MS: ${FLOWOPS_DB_POOL_LEAK_DETECTION_MS:-0}
+      FLOWOPS_DB_CONNECT_TIMEOUT_SECONDS: ${FLOWOPS_DB_CONNECT_TIMEOUT_SECONDS:-5}
+      FLOWOPS_DB_SOCKET_TIMEOUT_SECONDS: ${FLOWOPS_DB_SOCKET_TIMEOUT_SECONDS:-30}
+      FLOWOPS_HTTP_CONNECTION_TIMEOUT: ${FLOWOPS_HTTP_CONNECTION_TIMEOUT:-5s}
+      FLOWOPS_HTTP_KEEP_ALIVE_TIMEOUT: ${FLOWOPS_HTTP_KEEP_ALIVE_TIMEOUT:-20s}
+      FLOWOPS_HTTP_MAX_KEEP_ALIVE_REQUESTS: ${FLOWOPS_HTTP_MAX_KEEP_ALIVE_REQUESTS:-100}
+      FLOWOPS_HTTP_MAX_CONNECTIONS: ${FLOWOPS_HTTP_MAX_CONNECTIONS:-4096}
+      FLOWOPS_HTTP_ACCEPT_COUNT: ${FLOWOPS_HTTP_ACCEPT_COUNT:-100}
+      FLOWOPS_HTTP_MAX_THREADS: ${FLOWOPS_HTTP_MAX_THREADS:-100}
+      FLOWOPS_HTTP_MIN_SPARE_THREADS: ${FLOWOPS_HTTP_MIN_SPARE_THREADS:-10}
+      FLOWOPS_SHUTDOWN_TIMEOUT: ${FLOWOPS_SHUTDOWN_TIMEOUT:-30s}
+      FLOWOPS_BOOTSTRAP_MODE: ${FLOWOPS_BOOTSTRAP_MODE:-bootstrap}
+      FLOWOPS_BOOTSTRAP_ADMIN_EMAIL: ${FLOWOPS_BOOTSTRAP_ADMIN_EMAIL:?FLOWOPS_BOOTSTRAP_ADMIN_EMAIL is required}
+      FLOWOPS_BOOTSTRAP_ADMIN_PASSWORD: ${FLOWOPS_BOOTSTRAP_ADMIN_PASSWORD:?FLOWOPS_BOOTSTRAP_ADMIN_PASSWORD is required}
+      FLOWOPS_BOOTSTRAP_ADMIN_NICKNAME: ${FLOWOPS_BOOTSTRAP_ADMIN_NICKNAME:-系统管理员}
+      FLOWOPS_BOOTSTRAP_COMPANY_NAME: ${FLOWOPS_BOOTSTRAP_COMPANY_NAME:?FLOWOPS_BOOTSTRAP_COMPANY_NAME is required}
+      FLOWOPS_BOOTSTRAP_COMPANY_CREDIT_CODE: ${FLOWOPS_BOOTSTRAP_COMPANY_CREDIT_CODE:-}
+      FLOWOPS_BOOTSTRAP_COMPANY_INDUSTRY: ${FLOWOPS_BOOTSTRAP_COMPANY_INDUSTRY:-未设置}
+      FLOWOPS_BOOTSTRAP_COMPANY_TAXPAYER_TYPE: ${FLOWOPS_BOOTSTRAP_COMPANY_TAXPAYER_TYPE:-未设置}
+      FLOWOPS_BOOTSTRAP_COMPANY_CURRENCY: ${FLOWOPS_BOOTSTRAP_COMPANY_CURRENCY:-CNY}
+      FLOWOPS_FLYWAY_ENABLED: ${FLOWOPS_FLYWAY_ENABLED:-true}
+      FLOWOPS_REGISTRATION_MODE: ${FLOWOPS_REGISTRATION_MODE:-invite}
+      FLOWOPS_ALLOWED_ORIGINS: ${FLOWOPS_ALLOWED_ORIGINS:?FLOWOPS_ALLOWED_ORIGINS is required}
+      FLOWOPS_AUTH_MAX_FAILED_ATTEMPTS: ${FLOWOPS_AUTH_MAX_FAILED_ATTEMPTS:-5}
+      FLOWOPS_AUTH_MAX_FAILED_ATTEMPTS_PER_SOURCE: ${FLOWOPS_AUTH_MAX_FAILED_ATTEMPTS_PER_SOURCE:-50}
+      FLOWOPS_AUTH_FAILURE_WINDOW_MINUTES: ${FLOWOPS_AUTH_FAILURE_WINDOW_MINUTES:-15}
+      FLOWOPS_AUTH_LOCK_MINUTES: ${FLOWOPS_AUTH_LOCK_MINUTES:-15}
+      FLOWOPS_PASSWORD_MIN_LENGTH: ${FLOWOPS_PASSWORD_MIN_LENGTH:-12}
+      FLOWOPS_PASSWORD_REQUIRE_COMPLEXITY: ${FLOWOPS_PASSWORD_REQUIRE_COMPLEXITY:-true}
+      FLOWOPS_OUTBOX_ENABLED: ${FLOWOPS_OUTBOX_ENABLED:-true}
+      FLOWOPS_OUTBOX_CONSUMER_ENABLED: ${FLOWOPS_OUTBOX_CONSUMER_ENABLED:-true}
+      FLOWOPS_OUTBOX_CONSUMER_FIXED_DELAY_MS: ${FLOWOPS_OUTBOX_CONSUMER_FIXED_DELAY_MS:-5000}
+      FLOWOPS_OUTBOX_CONSUMER_BATCH_SIZE: ${FLOWOPS_OUTBOX_CONSUMER_BATCH_SIZE:-20}
+      FLOWOPS_OUTBOX_CONSUMER_MAX_ATTEMPTS: ${FLOWOPS_OUTBOX_CONSUMER_MAX_ATTEMPTS:-8}
+      FLOWOPS_OUTBOX_CONSUMER_STALE_LOCK_MINUTES: ${FLOWOPS_OUTBOX_CONSUMER_STALE_LOCK_MINUTES:-10}
+      FLOWOPS_NOTIFICATIONS_ENABLED: ${FLOWOPS_NOTIFICATIONS_ENABLED:-true}
+      FLOWOPS_NOTIFICATION_REMINDERS_ENABLED: ${FLOWOPS_NOTIFICATION_REMINDERS_ENABLED:-true}
+      FLOWOPS_NOTIFICATION_REMINDER_FIXED_DELAY_MS: ${FLOWOPS_NOTIFICATION_REMINDER_FIXED_DELAY_MS:-60000}
+      FLOWOPS_NOTIFICATION_TAX_LOOKAHEAD_DAYS: ${FLOWOPS_NOTIFICATION_TAX_LOOKAHEAD_DAYS:-7}
+      FLOWOPS_NOTIFICATION_PEOPLE_LOOKAHEAD_DAYS: ${FLOWOPS_NOTIFICATION_PEOPLE_LOOKAHEAD_DAYS:-14}
+      FLOWOPS_NOTIFICATION_RECEIPT_LOOKAHEAD_DAYS: ${FLOWOPS_NOTIFICATION_RECEIPT_LOOKAHEAD_DAYS:-7}
+      FLOWOPS_NOTIFICATION_DELIVERY_ENABLED: ${FLOWOPS_NOTIFICATION_DELIVERY_ENABLED:-true}
+      FLOWOPS_NOTIFICATION_DELIVERY_FIXED_DELAY_MS: ${FLOWOPS_NOTIFICATION_DELIVERY_FIXED_DELAY_MS:-10000}
+      FLOWOPS_NOTIFICATION_DELIVERY_BATCH_SIZE: ${FLOWOPS_NOTIFICATION_DELIVERY_BATCH_SIZE:-20}
+      FLOWOPS_NOTIFICATION_DELIVERY_MAX_ATTEMPTS: ${FLOWOPS_NOTIFICATION_DELIVERY_MAX_ATTEMPTS:-6}
+      FLOWOPS_NOTIFICATION_DELIVERY_STALE_LOCK_MINUTES: ${FLOWOPS_NOTIFICATION_DELIVERY_STALE_LOCK_MINUTES:-10}
+      FLOWOPS_NOTIFICATION_DELIVERY_TIMEOUT_SECONDS: ${FLOWOPS_NOTIFICATION_DELIVERY_TIMEOUT_SECONDS:-5}
+      FLOWOPS_OBJECT_STORAGE_ENABLED: "true"
+      FLOWOPS_MINIO_ENDPOINT: http://minio:9000
+      FLOWOPS_MINIO_ACCESS_KEY: ${FLOWOPS_MINIO_ACCESS_KEY:?FLOWOPS_MINIO_ACCESS_KEY is required}
+      FLOWOPS_MINIO_SECRET_KEY: ${FLOWOPS_MINIO_SECRET_KEY:?FLOWOPS_MINIO_SECRET_KEY is required}
+      FLOWOPS_MINIO_BUCKET: ${FLOWOPS_MINIO_BUCKET:-flowops}
+      FLOWOPS_MINIO_REGION: ${FLOWOPS_MINIO_REGION:-us-east-1}
+      FLOWOPS_MINIO_EXTERNAL_URL: ${FLOWOPS_MINIO_EXTERNAL_URL:?FLOWOPS_MINIO_EXTERNAL_URL is required}
+      FLOWOPS_MINIO_PRESIGNED_URL_EXPIRY_SECONDS: ${FLOWOPS_MINIO_PRESIGNED_URL_EXPIRY_SECONDS:-600}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:38080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 12
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${FLOWOPS_PUBLIC_API_BASE_URL:?FLOWOPS_PUBLIC_API_BASE_URL is required}
+        NEXT_PUBLIC_SHOW_DEMO_CREDENTIALS: "false"
+    image: flowops-frontend:prod
+    restart: unless-stopped
+    init: true
+    stop_grace_period: ${FLOWOPS_FRONTEND_STOP_GRACE_PERIOD:-30s}
+    cpus: "${FLOWOPS_FRONTEND_CPUS:-1.0}"
+    mem_limit: ${FLOWOPS_FRONTEND_MEMORY_LIMIT:-768m}
+    pids_limit: ${FLOWOPS_FRONTEND_PIDS_LIMIT:-256}
+    logging: *default-logging
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${FLOWOPS_PUBLIC_API_BASE_URL:?FLOWOPS_PUBLIC_API_BASE_URL is required}
+      NEXT_PUBLIC_SHOW_DEMO_CREDENTIALS: "false"
+      HOSTNAME: 0.0.0.0
+      PORT: 33000
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://localhost:33000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"",
+        ]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 12
+
+  postgres:
+    image: postgres:18.4-alpine
+    restart: unless-stopped
+    init: true
+    stop_grace_period: ${FLOWOPS_POSTGRES_STOP_GRACE_PERIOD:-60s}
+    cpus: "${FLOWOPS_POSTGRES_CPUS:-2.0}"
+    mem_limit: ${FLOWOPS_POSTGRES_MEMORY_LIMIT:-2g}
+    pids_limit: ${FLOWOPS_POSTGRES_PIDS_LIMIT:-256}
+    shm_size: ${FLOWOPS_POSTGRES_SHM_SIZE:-256m}
+    logging: *default-logging
+    environment:
+      POSTGRES_DB: ${FLOWOPS_POSTGRES_DB:?FLOWOPS_POSTGRES_DB is required}
+      POSTGRES_USER: ${FLOWOPS_POSTGRES_USER:?FLOWOPS_POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${FLOWOPS_POSTGRES_PASSWORD:?FLOWOPS_POSTGRES_PASSWORD is required}
+    volumes:
+      - flowops-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+      retries: 12
+
+  minio:
+    image: quay.io/minio/minio:${FLOWOPS_MINIO_VERSION:-RELEASE.2025-09-07T16-13-09Z}
+    restart: unless-stopped
+    init: true
+    stop_grace_period: ${FLOWOPS_MINIO_STOP_GRACE_PERIOD:-30s}
+    cpus: "${FLOWOPS_MINIO_CPUS:-1.0}"
+    mem_limit: ${FLOWOPS_MINIO_MEMORY_LIMIT:-1g}
+    pids_limit: ${FLOWOPS_MINIO_PIDS_LIMIT:-256}
+    logging: *default-logging
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${FLOWOPS_MINIO_ACCESS_KEY:?FLOWOPS_MINIO_ACCESS_KEY is required}
+      MINIO_ROOT_PASSWORD: ${FLOWOPS_MINIO_SECRET_KEY:?FLOWOPS_MINIO_SECRET_KEY is required}
+    volumes:
+      - flowops-minio-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/ready"]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+      retries: 12
+
+  prometheus:
+    image: prom/prometheus:${FLOWOPS_PROMETHEUS_VERSION:-v3.12.0}
+    restart: unless-stopped
+    init: true
+    stop_grace_period: ${FLOWOPS_PROMETHEUS_STOP_GRACE_PERIOD:-30s}
+    cpus: "${FLOWOPS_PROMETHEUS_CPUS:-1.0}"
+    mem_limit: ${FLOWOPS_PROMETHEUS_MEMORY_LIMIT:-1g}
+    pids_limit: ${FLOWOPS_PROMETHEUS_PIDS_LIMIT:-256}
+    logging: *default-logging
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=15d"
+    ports:
+      - "${FLOWOPS_PROMETHEUS_PORT:-127.0.0.1:39090}:9090"
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./docker/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - flowops-prometheus-data:/prometheus
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  flowops-caddy-data:
+  flowops-caddy-config:
+  flowops-postgres-data:
+  flowops-minio-data:
+  flowops-prometheus-data:
