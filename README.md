@@ -89,7 +89,7 @@ FLOWOPS_MODULE_BACKUP_UI_ENABLED=false
 | --- | --- |
 | <img src="docs/assets/screenshots/dashboard.png" alt="FlowOps 经营工作台截图" width="520"> | <img src="docs/assets/screenshots/compensation.png" alt="FlowOps 薪酬月结截图" width="520"> |
 
-| 税务合规 | 票据凭证 |
+| 税务合规（可选模块） | 票据凭证 |
 | --- | --- |
 | <img src="docs/assets/screenshots/tax-compliance.png" alt="FlowOps 税务合规截图" width="520"> | <img src="docs/assets/screenshots/receipts.png" alt="FlowOps 票据凭证截图" width="520"> |
 
