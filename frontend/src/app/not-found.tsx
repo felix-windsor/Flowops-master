@@ -1,5 +1,6 @@
 "use client";
 import { Button, Result } from "@arco-design/web-react";
+import { IconDashboard } from "@arco-design/web-react/icon";
 import { useRouter } from "next/navigation";
 
 export default function NotFound() {
@@ -7,7 +8,7 @@ export default function NotFound() {
 
   return (
     <div className="system-state-page">
-      <div className="system-state-brand" aria-hidden="true">M</div>
+      <div className="system-state-brand app-boot-mark" aria-hidden="true"><IconDashboard /><span /></div>
       <div className="error-state-card system-state-card">
         <Result
           status="404"

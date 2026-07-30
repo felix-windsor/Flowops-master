@@ -81,7 +81,7 @@ const statusMeta: Record<PolicyStatus, { label: string; color: string }> = {
 const POLICY_SNAPSHOT_UPDATED_AT = "2026-07-14";
 
 const conclusionToneMeta: Record<ConclusionTone, { color: string; background: string; border: string }> = {
-  primary: { color: "var(--color-primary)", background: "rgba(99, 102, 241, 0.08)", border: "rgba(99, 102, 241, 0.26)" },
+  primary: { color: "var(--color-primary)", background: "rgba(19, 111, 99, 0.08)", border: "rgba(19, 111, 99, 0.26)" },
   success: { color: "var(--color-success)", background: "rgba(16, 185, 129, 0.08)", border: "rgba(16, 185, 129, 0.24)" },
   warning: { color: "var(--color-warning)", background: "var(--color-warning-soft)", border: "var(--color-warning-border)" },
   danger: { color: "rgb(var(--red-6))", background: "rgba(239, 68, 68, 0.08)", border: "rgba(239, 68, 68, 0.24)" },
@@ -497,7 +497,7 @@ export default function PolicyCenterPage() {
         className="mb-5 rounded-2xl border p-4 sm:p-5"
         style={{
           borderColor: "var(--color-warning-border)",
-          background: "linear-gradient(135deg, var(--color-warning-soft), rgba(99, 102, 241, 0.07))",
+          background: "linear-gradient(135deg, var(--color-warning-soft), rgba(19, 111, 99, 0.07))",
         }}
       >
         <div className="flex items-start gap-3">
@@ -574,8 +574,8 @@ export default function PolicyCenterPage() {
                   onClick={() => setSelectedPolicyKey(policy.key)}
                   className="flex w-full cursor-pointer items-center gap-3 rounded-xl border bg-transparent p-3 text-left transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.04]"
                   style={{
-                    borderColor: selected ? "rgba(99, 102, 241, 0.42)" : "var(--border-color-light)",
-                    backgroundColor: selected ? "rgba(99, 102, 241, 0.08)" : "transparent",
+                    borderColor: selected ? "rgba(19, 111, 99, 0.42)" : "var(--border-color-light)",
+                    backgroundColor: selected ? "rgba(19, 111, 99, 0.08)" : "transparent",
                   }}
                 >
                   <span

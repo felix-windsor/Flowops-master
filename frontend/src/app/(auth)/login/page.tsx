@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import axios from "axios";
 import { Alert, Button, Form, Input, Message } from "@arco-design/web-react";
-import { IconEmail, IconLock, IconSafe } from "@arco-design/web-react/icon";
+import { IconDashboard, IconEmail, IconLock, IconSafe } from "@arco-design/web-react/icon";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -137,7 +137,7 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="app-boot-screen"><div className="app-boot-mark">F</div></div>}>
+    <Suspense fallback={<div className="app-boot-screen"><div className="app-boot-mark"><IconDashboard /><span /></div></div>}>
       <LoginContent />
     </Suspense>
   );

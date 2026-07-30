@@ -16,12 +16,12 @@ const TabPane = Tabs.TabPane;
 const CheckboxGroup = Checkbox.Group;
 
 const AVATAR_PRESETS = [
-  { emoji: "😊", color: "#6366f1" },
+  { emoji: "😊", color: "#136f63" },
   { emoji: "🐱", color: "#ec4899" },
   { emoji: "🐶", color: "#b86a52" },
   { emoji: "🐼", color: "#10b981" },
   { emoji: "🦊", color: "#9a5268" },
-  { emoji: "🐰", color: "#8b5cf6" },
+  { emoji: "🐰", color: "#b87924" },
   { emoji: "🐻", color: "#3b82f6" },
   { emoji: "🦁", color: "#ef4444" },
   { emoji: "🐨", color: "#06b6d4" },

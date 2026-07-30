@@ -329,10 +329,10 @@ export default function RecurringPage() {
     },
     {
       label: "7 天内到期",
-      value: <span style={{ color: summary.dueWeekCount > 0 ? "#6366f1" : "var(--text-color-1)" }}>{summary.dueWeekCount}</span>,
+      value: <span style={{ color: summary.dueWeekCount > 0 ? "#136f63" : "var(--text-color-1)" }}>{summary.dueWeekCount}</span>,
       helper: "近期经营节奏",
       icon: <IconExclamationCircle />,
-      accent: "#6366f1",
+      accent: "#136f63",
     },
     {
       label: "已逾期",
@@ -571,8 +571,8 @@ export default function RecurringPage() {
                 }}
                 className="h-8 cursor-pointer rounded-lg border px-3 text-sm transition-colors"
                 style={{
-                  borderColor: active ? "rgba(99, 102, 241, 0.45)" : "var(--border-color)",
-                  backgroundColor: active ? "rgba(99, 102, 241, 0.12)" : "var(--bg-color-card)",
+                  borderColor: active ? "rgba(19, 111, 99, 0.45)" : "var(--border-color)",
+                  backgroundColor: active ? "rgba(19, 111, 99, 0.12)" : "var(--bg-color-card)",
                   color: active ? "var(--color-primary-dark)" : "var(--text-color-2)",
                 }}
               >

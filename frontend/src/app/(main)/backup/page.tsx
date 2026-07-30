@@ -164,7 +164,7 @@ export default function BackupPage() {
       />
 
       <div className="mb-5 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(360px,0.65fr)]">
-        <div className="rounded-2xl border p-4 sm:p-5" style={{ borderColor: "rgba(22, 93, 255, 0.24)", background: "linear-gradient(135deg, rgba(22, 93, 255, 0.09), rgba(99, 102, 241, 0.05))" }}>
+        <div className="rounded-2xl border p-4 sm:p-5" style={{ borderColor: "rgba(22, 93, 255, 0.24)", background: "linear-gradient(135deg, rgba(22, 93, 255, 0.09), rgba(19, 111, 99, 0.05))" }}>
           <div className="flex items-start gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ backgroundColor: "rgba(22, 93, 255, 0.12)", color: "var(--color-primary)" }}><IconSafe /></span>
             <div>

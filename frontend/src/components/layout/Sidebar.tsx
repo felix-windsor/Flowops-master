@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Avatar } from "@arco-design/web-react";
 import {
+  IconDashboard,
   IconMenuFold,
   IconMenuUnfold,
   IconDown,
@@ -34,6 +35,15 @@ const readStoredOpenGroups = (groups: NavigationGroup[], fallback: string[]) => 
   }
 };
 
+function FlowOpsMark({ className = "" }: { className?: string }) {
+  return (
+    <span className={`flowops-mark ${className}`} aria-hidden="true">
+      <IconDashboard />
+      <span />
+    </span>
+  );
+}
+
 export default function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
@@ -57,7 +67,7 @@ export default function Sidebar() {
   }, [openGroupKeys, selectedGroupKey, validGroupKeys]);
 
   const avatarEmoji = user?.avatar?.split("|")[0] || "👤";
-  const avatarColor = user?.avatar?.split("|")[1] || "#6366f1";
+  const avatarColor = user?.avatar?.split("|")[1] || "#136f63";
 
   const toggleGroup = (groupKey: string) => {
     setOpenGroupKeys((current) => {
@@ -92,12 +102,7 @@ export default function Sidebar() {
       >
         {!sidebarCollapsed && (
           <div className="flex items-center gap-3">
-            <div
-              className="w-11 h-11 rounded-xl flex items-center justify-center text-lg font-bold text-white shadow-sm"
-              style={{ background: "linear-gradient(135deg, #2563eb 0%, #6366f1 58%, #7c3aed 100%)" }}
-            >
-              F
-            </div>
+            <FlowOpsMark />
             <div>
               <div className="font-bold text-lg" style={{ color: "var(--text-color-1)" }}>
                 FlowOps
@@ -109,12 +114,7 @@ export default function Sidebar() {
           </div>
         )}
         {sidebarCollapsed && (
-          <div
-            className="w-11 h-11 rounded-xl flex items-center justify-center text-lg font-bold text-white mx-auto shadow-sm"
-            style={{ background: "linear-gradient(135deg, #2563eb 0%, #6366f1 58%, #7c3aed 100%)" }}
-          >
-            F
-          </div>
+          <FlowOpsMark className="mx-auto" />
         )}
       </button>
 
@@ -153,7 +153,7 @@ export default function Sidebar() {
                         <span
                           className="grid h-5 min-w-5 place-items-center rounded-full px-1.5"
                           style={{
-                            backgroundColor: isGroupActive ? "rgba(99, 102, 241, 0.11)" : "var(--color-fill-1)",
+                            backgroundColor: isGroupActive ? "rgba(19, 111, 99, 0.11)" : "var(--color-fill-1)",
                             color: isGroupActive ? "var(--color-primary-dark)" : "var(--text-color-3)",
                           }}
                         >
@@ -185,12 +185,12 @@ export default function Sidebar() {
                       title={sidebarCollapsed ? label : undefined}
                       aria-current={isActive ? "page" : undefined}
                       onClick={() => router.push(item.key)}
-                      className="group relative flex h-11 w-full cursor-pointer items-center rounded-2xl border-0 bg-transparent px-2.5 text-left outline-none transition-all hover:bg-black/[0.025] dark:hover:bg-white/[0.04]"
+                      className="group relative flex h-11 w-full cursor-pointer items-center rounded-lg border-0 bg-transparent px-2.5 text-left outline-none transition-all hover:bg-black/[0.025] dark:hover:bg-white/[0.04]"
                       style={{
                         color: isActive ? "var(--color-primary-dark)" : "var(--text-color-2)",
-                        backgroundColor: isActive ? "rgba(99, 102, 241, 0.115)" : "transparent",
-                        boxShadow: isActive
-                          ? "inset 0 0 0 1px rgba(99, 102, 241, 0.16), 0 8px 18px rgba(79, 70, 229, 0.08)"
+                          backgroundColor: isActive ? "rgba(19, 111, 99, 0.12)" : "transparent",
+                          boxShadow: isActive
+                          ? "inset 0 0 0 1px rgba(19, 111, 99, 0.18), 0 8px 18px rgba(15, 83, 74, 0.08)"
                           : "none",
                       }}
                     >
@@ -199,7 +199,7 @@ export default function Sidebar() {
                         style={{ backgroundColor: isActive ? "var(--color-primary)" : "transparent" }}
                       />
                       <span
-                        className="grid h-8 w-8 shrink-0 place-items-center rounded-xl transition-all group-hover:bg-black/[0.04] dark:group-hover:bg-white/[0.06]"
+                        className="grid h-8 w-8 shrink-0 place-items-center rounded-md transition-all group-hover:bg-black/[0.04] dark:group-hover:bg-white/[0.06]"
                         style={{
                           backgroundColor: isActive ? "var(--color-primary)" : "rgba(100, 116, 139, 0.08)",
                           color: isActive ? "#ffffff" : "var(--text-color-3)",

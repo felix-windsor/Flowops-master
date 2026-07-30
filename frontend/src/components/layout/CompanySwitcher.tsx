@@ -226,7 +226,7 @@ export default function CompanySwitcher() {
           title={householdEnabled ? "切换公司或家庭主体" : "切换公司主体"}
           className="flex h-12 w-12 cursor-pointer items-center gap-2 rounded-full border px-2 text-left shadow-sm transition-all hover:-translate-y-px hover:shadow-md md:w-auto md:min-w-[252px] md:max-w-[360px] md:pl-2 md:pr-2"
           style={{
-            borderColor: "rgba(99, 102, 241, 0.16)",
+            borderColor: "rgba(19, 111, 99, 0.16)",
             color: "var(--text-color-2)",
             backgroundColor: "var(--bg-color-card)",
           }}
@@ -234,7 +234,7 @@ export default function CompanySwitcher() {
           <span
             className="grid h-9 w-9 shrink-0 place-items-center rounded-full"
             style={{
-              background: "linear-gradient(135deg, rgba(99,102,241,0.16) 0%, rgba(37,99,235,0.1) 100%)",
+              background: "linear-gradient(135deg, rgba(19,111,99,0.16) 0%, rgba(37,111,159,0.1) 100%)",
               color: "var(--color-primary)",
             }}
           >
@@ -246,7 +246,7 @@ export default function CompanySwitcher() {
             </span>
             {activeCompany && (
               <span className="mt-0.5 hidden max-w-[214px] items-center gap-1 truncate text-xs leading-4 xl:flex xl:max-w-[276px]" style={{ color: "var(--text-color-3)" }}>
-                <span className="rounded-full px-1.5 py-0.5 text-[11px] leading-none" style={{ backgroundColor: "rgba(99, 102, 241, 0.09)", color: "var(--color-primary)" }}>
+                <span className="rounded-full px-1.5 py-0.5 text-[11px] leading-none" style={{ backgroundColor: "rgba(19, 111, 99, 0.09)", color: "var(--color-primary)" }}>
                   {activeCompany.entityType === "household" ? t("householdSubject") : t("companySubject")}
                 </span>
                 <span className="truncate">{regionText(activeCompany, t("regionFallback"))}</span>

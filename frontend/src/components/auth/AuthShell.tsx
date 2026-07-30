@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { IconCheckCircle, IconLock, IconSafe, IconStorage } from "@arco-design/web-react/icon";
+import { IconDashboard, IconCheckCircle, IconLock, IconSafe, IconStorage } from "@arco-design/web-react/icon";
 
 type AuthShellProps = {
   variant: "login" | "register";
@@ -10,14 +10,14 @@ type AuthShellProps = {
 
 const content = {
   login: {
-    eyebrow: "FlowOps Cash Control",
-    headline: "把现金流、预算承诺和证据链放到同一张经营图里。",
-    copy: "收入、付款、审批、票据和人力成本在同一工作台中保持清晰、可追踪。",
+    eyebrow: "FlowOps Control Room",
+    headline: "把现金流、预算承诺和证据链收进一张经营面板。",
+    copy: "收入、付款、审批、票据和人力成本按同一经营口径归集，团队每天先看风险，再处理动作。",
   },
   register: {
     eyebrow: "Create your workspace",
-    headline: "从第一天开始，建立可信的经营底账。",
-    copy: "用统一主体、权限和数据口径组织团队日常经营，减少表格之间的反复核对。",
+    headline: "从第一天开始，建立能被复核的经营底账。",
+    copy: "用统一主体、权限和数据口径组织团队日常经营，把表格之间的反复核对变成系统里的闭环。",
   },
 };
 
@@ -27,6 +27,15 @@ const capabilities = [
   { icon: <IconLock />, label: "主体和权限有边界" },
 ];
 
+function BrandMark() {
+  return (
+    <span className="auth-brand-mark" aria-hidden="true">
+      <IconDashboard />
+      <span />
+    </span>
+  );
+}
+
 export default function AuthShell({ variant, title, description, children }: AuthShellProps) {
   const copy = content[variant];
 
@@ -35,7 +44,7 @@ export default function AuthShell({ variant, title, description, children }: Aut
       <aside className="auth-showcase" aria-label="FlowOps">
         <div className="auth-showcase-grid" aria-hidden="true" />
         <div className="auth-brand">
-          <span className="auth-brand-mark">F</span>
+          <BrandMark />
           <span>
             <strong>FlowOps</strong>
             <small>现金流运营台</small>
@@ -65,7 +74,7 @@ export default function AuthShell({ variant, title, description, children }: Aut
 
       <section className="auth-form-side">
         <div className="auth-mobile-brand">
-          <span className="auth-brand-mark">F</span>
+          <BrandMark />
           <strong>FlowOps</strong>
         </div>
         <div className="auth-form-card">

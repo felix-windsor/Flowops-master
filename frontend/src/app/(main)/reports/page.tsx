@@ -420,7 +420,7 @@ export default function ReportsPage() {
       value: <span className="text-lg font-bold" style={{ color: operatingSummary.budgetUsage >= 1 ? "#ef4444" : "var(--text-color-1)" }}>{displayPercent(operatingSummary.budgetUsage)}</span>,
       helper: `${operatingSummary.budgetAlerts} 项预警`,
       icon: <IconCalendar />,
-      accent: "#6366f1",
+      accent: "#136f63",
       unavailable: failedSections.includes("预算"),
     },
     isHousehold
@@ -493,7 +493,7 @@ export default function ReportsPage() {
   };
 
   const trendOption = useMemo(() => ({
-    color: ["#10b981", "#ef4444", "#6366f1"],
+    color: ["#10b981", "#ef4444", "#136f63"],
     tooltip: {
       trigger: "axis" as const,
       valueFormatter: (value: number | null) => value == null ? "无数据" : formatAmount(Number(value)),
@@ -521,7 +521,7 @@ export default function ReportsPage() {
         smooth: true,
         connectNulls: false,
         symbolSize: 7,
-        itemStyle: { color: "#6366f1" },
+        itemStyle: { color: "#136f63" },
         lineStyle: { width: 2 },
       },
     ],
@@ -532,7 +532,7 @@ export default function ReportsPage() {
       trend.slice(0, index + 1).reduce((sum, item) => sum + Number(item.balance || 0), 0)
     );
     return {
-      color: ["#0ea5e9", "#6366f1"],
+      color: ["#0ea5e9", "#136f63"],
       tooltip: { trigger: "axis" as const, valueFormatter: (value: number | null) => value == null ? "无数据" : formatAmount(Number(value)) },
       legend: { data: ["净现金流", "累计净流入"], bottom: 0, textStyle: { color: chartColors.text } },
       grid: { left: 64, right: 32, top: 28, bottom: 56 },
@@ -540,7 +540,7 @@ export default function ReportsPage() {
       yAxis: { type: "value" as const, axisLabel: { color: chartColors.text, formatter: (value: number) => value.toLocaleString() }, splitLine: { lineStyle: { color: chartColors.split } } },
       series: [
         { name: "净现金流", type: "bar", data: trend.map((item) => item.balance), barMaxWidth: 34, itemStyle: { color: "#0ea5e9", borderRadius: [4, 4, 0, 0] } },
-        { name: "累计净流入", type: "line", smooth: true, data: cashLine, itemStyle: { color: "#6366f1" }, lineStyle: { width: 2 } },
+        { name: "累计净流入", type: "line", smooth: true, data: cashLine, itemStyle: { color: "#136f63" }, lineStyle: { width: 2 } },
       ],
     };
   }, [chartColors.split, chartColors.text, trend]);
@@ -560,7 +560,7 @@ export default function ReportsPage() {
   });
 
   const yearlyOption = yearly ? {
-    color: ["#10b981", "#ef4444", "#6366f1"],
+    color: ["#10b981", "#ef4444", "#136f63"],
     tooltip: { trigger: "axis" as const, valueFormatter: (value: number | null) => value == null ? "无数据" : formatAmount(Number(value)) },
     legend: { data: ["收入", "成本", "利润"], bottom: 0, textStyle: { color: chartColors.text } },
     grid: { left: 64, right: 32, top: 28, bottom: 56 },
@@ -574,7 +574,7 @@ export default function ReportsPage() {
   } : null;
 
   const departmentCostOption = {
-    color: ["#6366f1"],
+    color: ["#136f63"],
     tooltip: { trigger: "axis" as const, valueFormatter: (value: number | null) => value == null ? "无数据" : formatAmount(Number(value)) },
     grid: { left: 80, right: 24, top: 20, bottom: 32 },
     xAxis: { type: "value" as const, axisLabel: { color: chartColors.text }, splitLine: { lineStyle: { color: chartColors.split } } },
@@ -584,7 +584,7 @@ export default function ReportsPage() {
         type: "bar",
         data: departmentCostRows.map((item) => item.cost).reverse(),
         barMaxWidth: 24,
-        itemStyle: { color: "#6366f1", borderRadius: [0, 4, 4, 0] },
+        itemStyle: { color: "#136f63", borderRadius: [0, 4, 4, 0] },
       },
     ],
   };
@@ -672,7 +672,7 @@ export default function ReportsPage() {
           style={{ borderColor: "var(--border-color-light)", backgroundColor: "var(--bg-color-card)" }}
         >
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-sm font-semibold" style={{ backgroundColor: `${item.categoryColor || "#6366f1"}20`, color: item.categoryColor || "#6366f1" }}>
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-sm font-semibold" style={{ backgroundColor: `${item.categoryColor || "#136f63"}20`, color: item.categoryColor || "#136f63" }}>
               {index + 1}
             </span>
             <div className="min-w-0">
@@ -995,7 +995,7 @@ export default function ReportsPage() {
                           </td>
                           <td className="px-4 py-4 text-center text-xs align-middle" style={{ color: "var(--text-color-3)" }}>{displayDate(budget.startDate)}<br />至 {displayDate(budget.endDate)}</td>
                           <td className="px-4 py-4 align-middle">
-                            <Progress percent={Math.min(100, budget.usageRate * 100)} showText={false} color={budget.usageRate >= 1 ? "#ef4444" : "#6366f1"} />
+                            <Progress percent={Math.min(100, budget.usageRate * 100)} showText={false} color={budget.usageRate >= 1 ? "#ef4444" : "#136f63"} />
                             <div className="mt-1 flex justify-between text-xs" style={{ color: "var(--text-color-4)" }}>
                               <span>{displayPercent(budget.usageRate)}</span>
                               <span>{formatAmount(budget.spent)} / {formatAmount(budget.amount)}</span>

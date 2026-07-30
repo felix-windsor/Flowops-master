@@ -3,7 +3,7 @@
 import { Suspense, useMemo, useState } from "react";
 import axios from "axios";
 import { Alert, Button, Form, Input, Message } from "@arco-design/web-react";
-import { IconEmail, IconLock, IconUser } from "@arco-design/web-react/icon";
+import { IconDashboard, IconEmail, IconLock, IconUser } from "@arco-design/web-react/icon";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -13,12 +13,12 @@ import { useAuthStore } from "@/lib/stores/authStore";
 const FormItem = Form.Item;
 
 const AVATAR_PRESETS = [
-  { emoji: "😊", color: "#335cff" },
+  { emoji: "◇", color: "#136f63" },
   { emoji: "🧑‍💻", color: "#0f766e" },
-  { emoji: "🧑‍🚀", color: "#7c3aed" },
-  { emoji: "🦊", color: "#9a5268" },
-  { emoji: "🐼", color: "#059669" },
-  { emoji: "🐯", color: "#ca8a04" },
+  { emoji: "财", color: "#b87924" },
+  { emoji: "审", color: "#9a5268" },
+  { emoji: "票", color: "#256f9f" },
+  { emoji: "人", color: "#46556a" },
 ];
 
 type RegisterValues = {
@@ -188,7 +188,7 @@ function RegisterContent() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div className="app-boot-screen"><div className="app-boot-mark">M</div></div>}>
+    <Suspense fallback={<div className="app-boot-screen"><div className="app-boot-mark"><IconDashboard /><span /></div></div>}>
       <RegisterContent />
     </Suspense>
   );

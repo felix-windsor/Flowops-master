@@ -178,7 +178,7 @@ export default function PerformancePage() {
         className="mb-5 rounded-2xl border p-4 sm:p-5"
         style={{
           borderColor: "var(--color-warning-border)",
-          background: "linear-gradient(135deg, var(--color-warning-soft), rgba(99, 102, 241, 0.07))",
+          background: "linear-gradient(135deg, var(--color-warning-soft), rgba(19, 111, 99, 0.07))",
         }}
       >
         <div className="flex items-start gap-3">
@@ -289,7 +289,7 @@ export default function PerformancePage() {
               >
                 <span
                   className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-sm font-bold"
-                  style={{ backgroundColor: "rgba(99, 102, 241, 0.11)", color: "var(--color-primary)" }}
+                  style={{ backgroundColor: "rgba(19, 111, 99, 0.11)", color: "var(--color-primary)" }}
                 >
                   {index + 1}
                 </span>

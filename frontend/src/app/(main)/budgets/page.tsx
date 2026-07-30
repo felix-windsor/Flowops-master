@@ -278,7 +278,7 @@ export default function BudgetsPage() {
       value: <span style={{ color: "var(--text-color-1)" }}>{formatAmount(summary.totalAmount)}</span>,
       helper: `${filteredBudgets.length} 项预算`,
       icon: <IconFile />,
-      accent: "#6366f1",
+      accent: "#136f63",
     },
     {
       label: "已使用",
@@ -313,7 +313,7 @@ export default function BudgetsPage() {
       value: <span style={{ color: "var(--text-color-1)" }}>{summary.nearestDeadline ? getDeadlineText(summary.nearestDeadline) : "--"}</span>,
       helper: summary.nearestDeadline?.name ?? "暂无未到期预算",
       icon: <IconCalendar />,
-      accent: "#8b5cf6",
+      accent: "#b87924",
     },
   ];
 
@@ -483,8 +483,8 @@ export default function BudgetsPage() {
                 onClick={() => handleQuickView(item.key)}
                 className="h-8 cursor-pointer rounded-lg border px-3 text-sm transition-colors"
                 style={{
-                  borderColor: active ? "rgba(99, 102, 241, 0.45)" : "var(--border-color)",
-                  backgroundColor: active ? "rgba(99, 102, 241, 0.12)" : "var(--bg-color-card)",
+                  borderColor: active ? "rgba(19, 111, 99, 0.45)" : "var(--border-color)",
+                  backgroundColor: active ? "rgba(19, 111, 99, 0.12)" : "var(--bg-color-card)",
                   color: active ? "var(--color-primary-dark)" : "var(--text-color-2)",
                 }}
               >
@@ -715,7 +715,7 @@ export default function BudgetsPage() {
                   </div>
                   <span
                     className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
-                    style={{ backgroundColor: "rgba(99, 102, 241, 0.12)", color: "var(--color-primary)" }}
+                    style={{ backgroundColor: "rgba(19, 111, 99, 0.12)", color: "var(--color-primary)" }}
                   >
                     <IconCalendar />
                   </span>

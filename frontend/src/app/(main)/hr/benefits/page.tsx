@@ -249,7 +249,7 @@ export default function BenefitsPage() {
         className="mb-5 rounded-2xl border p-4 sm:p-5"
         style={{
           borderColor: "var(--color-warning-border)",
-          background: "linear-gradient(135deg, var(--color-warning-soft), rgba(99, 102, 241, 0.07))",
+          background: "linear-gradient(135deg, var(--color-warning-soft), rgba(19, 111, 99, 0.07))",
         }}
       >
         <div className="flex items-start gap-3">
@@ -313,8 +313,8 @@ export default function BenefitsPage() {
                   onClick={() => setSelectedPolicy(policy)}
                   className="flex w-full cursor-pointer items-center gap-3 rounded-xl border bg-transparent p-3 text-left transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.04]"
                   style={{
-                    borderColor: active ? "rgba(99, 102, 241, 0.42)" : "var(--border-color-light)",
-                    backgroundColor: active ? "rgba(99, 102, 241, 0.08)" : "transparent",
+                    borderColor: active ? "rgba(19, 111, 99, 0.42)" : "var(--border-color-light)",
+                    backgroundColor: active ? "rgba(19, 111, 99, 0.08)" : "transparent",
                   }}
                 >
                   <span

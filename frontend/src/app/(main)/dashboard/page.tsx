@@ -108,7 +108,7 @@ const metricCards: MetricCard[] = [
     key: "pendingApprovalCount",
     label: "待确认支出",
     icon: <IconCheckCircle />,
-    tone: "#8b5cf6",
+    tone: "#b87924",
     mode: "count",
     helper: (metrics) => `${metrics.evidenceIssueCount} 个凭证缺口 · ${metrics.overdueRecurringCount} 项周期事项逾期`,
   },
@@ -507,7 +507,7 @@ export default function DashboardPage() {
                   <div className="space-y-2">
                     {workspace.upcomingItems.map((item) => (
                       <button key={item.id} type="button" className="flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 bg-transparent p-2 text-left" onClick={() => router.push(item.path)}>
-                        <IconCalendar style={{ color: item.overdue ? "#ef4444" : "#6366f1" }} />
+                        <IconCalendar style={{ color: item.overdue ? "#ef4444" : "#136f63" }} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm" style={{ color: "var(--text-color-1)" }}>{item.title}</span>
                           <span className="block text-xs" style={{ color: item.overdue ? "#ef4444" : "var(--text-color-3)" }}>{item.overdue ? "已逾期" : "计划"} · {formatDate(item.dueDate)}</span>

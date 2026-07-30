@@ -10,6 +10,7 @@ import { useAppStore } from "@/lib/stores/appStore";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import { Spin } from "@arco-design/web-react";
+import { IconDashboard } from "@arco-design/web-react/icon";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
@@ -85,7 +86,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   if (loading) {
     return (
       <div className="app-boot-screen" role="status" aria-label="FlowOps loading">
-        <div className="app-boot-mark">F</div>
+        <div className="app-boot-mark"><IconDashboard /><span /></div>
         <Spin size={30} />
       </div>
     );

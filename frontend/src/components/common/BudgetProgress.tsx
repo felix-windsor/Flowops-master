@@ -35,8 +35,8 @@ export default function BudgetProgress({
   showLabel = true,
 }: BudgetProgressProps) {
   const percent = Math.min(usageRate * 100, 100);
-  const color = riskColors[riskLevel] || "#6366f1";
-  const gradient = riskGradients[riskLevel] || "linear-gradient(90deg, #6366f1, #8b5cf6)";
+  const color = riskColors[riskLevel] || "#136f63";
+  const gradient = riskGradients[riskLevel] || "linear-gradient(90deg, #136f63, #b87924)";
 
   return (
     <div>

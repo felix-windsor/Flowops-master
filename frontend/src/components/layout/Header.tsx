@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Dropdown, Avatar, Badge, Tooltip, Input, Empty, Message, Spin, Tag } from "@arco-design/web-react";
 import {
+  IconDashboard,
   IconMenu,
   IconSun,
   IconMoon,
@@ -80,7 +81,7 @@ export default function Header() {
   });
 
   const avatarEmoji = user?.avatar?.split("|")[0] || "👤";
-  const avatarColor = user?.avatar?.split("|")[1] || "#6366f1";
+  const avatarColor = user?.avatar?.split("|")[1] || "#136f63";
 
   const handleLogout = async () => {
     if (logoutPendingRef.current) return;
@@ -538,7 +539,8 @@ export default function Header() {
           onClick={() => router.push("/dashboard")}
           aria-label="FlowOps"
         >
-          F
+          <IconDashboard />
+          <span />
         </button>
         <div className="hidden min-w-0 md:block">
           <div className="truncate text-sm font-semibold" style={{ color: "var(--text-color-1)" }}>

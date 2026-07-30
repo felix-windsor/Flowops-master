@@ -711,8 +711,8 @@ export default function TransactionsPage() {
                   onClick={() => handleQuickView(item.key)}
                   className="ledger-view-chip h-9 cursor-pointer border px-4 text-sm transition-colors"
                   style={{
-                    borderColor: active ? "rgba(99, 102, 241, 0.45)" : "var(--border-color)",
-                    backgroundColor: active ? "rgba(99, 102, 241, 0.12)" : "var(--bg-color-card)",
+                    borderColor: active ? "rgba(19, 111, 99, 0.45)" : "var(--border-color)",
+                    backgroundColor: active ? "rgba(19, 111, 99, 0.12)" : "var(--bg-color-card)",
                     color: active ? "var(--color-primary-dark)" : "var(--text-color-2)",
                   }}
                 >

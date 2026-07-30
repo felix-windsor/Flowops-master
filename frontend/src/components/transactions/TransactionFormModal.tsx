@@ -530,7 +530,7 @@ export default function TransactionFormModal({
               fontWeight: 600,
               background: type === 1 && !isRefund
                 ? "linear-gradient(135deg, #10b981 0%, #059669 100%)"
-                : "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)",
+                : "linear-gradient(135deg, #136f63 0%, #b87924 100%)",
               border: "none",
             }}
           >
