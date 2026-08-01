@@ -112,6 +112,17 @@ class AuthAndPermissionIntegrationTest {
     }
 
     @Test
+    void demoMemberAccountCanLoginWithDocumentedCredentials() throws Exception {
+        Map<String, Object> session = login("member@flowops.local", "123456");
+        @SuppressWarnings("unchecked")
+        Map<String, Object> user = (Map<String, Object>) session.get("user");
+
+        assertEquals("member@flowops.local", user.get("email"));
+        assertEquals(2, ((Number) user.get("role")).intValue());
+        assertEquals(15, ((Number) user.get("permissions")).intValue());
+    }
+
+    @Test
     void inviteModeBlocksPublicRegistrationAndAllowsInvitedRegistration() throws Exception {
         String email = uniqueEmail("invited");
         String password = "Member-Password-123!";

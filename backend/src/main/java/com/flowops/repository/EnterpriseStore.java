@@ -26,6 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -82,6 +83,7 @@ public class EnterpriseStore {
     private static final BigDecimal REST_DAY_OVERTIME_RATE = new BigDecimal("2");
     private static final BigDecimal HOLIDAY_OVERTIME_RATE = new BigDecimal("3");
     private static final BigDecimal ONE_HUNDRED = new BigDecimal("100");
+    private static final String DEMO_MEMBER_EMAIL = "member@flowops.local";
     private static final String DEMO_COMPANY_CREDIT_CODE = "DEMO-COMPANY-CREDIT-CODE";
     private static final int[] COMPENSATION_BENCHMARK_SALARIES = {
         3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000,
@@ -131,6 +133,7 @@ public class EnterpriseStore {
         createSchema();
         loadAll();
         ensureInitialEnterpriseData();
+        ensureDemoMemberEmployee();
         ensureCompanyPolicyDefaults();
         ensureTaxItemDefaults();
         if (!isBootstrapMode()) {
@@ -758,6 +761,49 @@ public class EnterpriseStore {
         taxItem(company.id, "2026-Q2 企业所得税预缴", "2026-Q2", "corporate_income_tax", "45200", "2260", "0", "2026-07-15", "pending", "按季度利润估算");
         taxItem(company.id, "2026-06 个税代扣代缴", "2026-06", "personal_income_tax", "74000", "6800", "1200", "2026-07-15", "pending", "按当前员工薪资样例估算");
         taxItem(company.id, "2026-Q2 附加税费确认", "2026-Q2", "surcharge", "0", "0", "0", "2026-07-15", "estimated", "增值税为零时附加税费同步为零");
+    }
+
+    public Optional<Employee> ensureDemoMemberEmployee() {
+        if (isBootstrapMode()) {
+            return Optional.empty();
+        }
+        User member = coreStore.users.values().stream()
+            .filter(user -> DEMO_MEMBER_EMAIL.equalsIgnoreCase(user.email))
+            .findFirst()
+            .or(() -> coreStore.findUserByEmail(DEMO_MEMBER_EMAIL))
+            .orElse(null);
+        if (member == null) {
+            return Optional.empty();
+        }
+        Company company = companies.values().stream()
+            .filter(this::isDemoCompany)
+            .min(Comparator.comparing(candidate -> candidate.id))
+            .or(() -> sortedCompanies().stream()
+                .filter(this::isDemoCompany)
+                .findFirst())
+            .orElseGet(() -> companies.values().stream()
+                .filter(candidate -> !"household".equals(candidate.entityType))
+                .min(Comparator.comparing(candidate -> candidate.id))
+                .orElse(null));
+        if (company == null) {
+            return Optional.empty();
+        }
+        Optional<Employee> existing = employees.values().stream()
+            .filter(employee -> employee.companyId == company.id)
+            .filter(employee -> Objects.equals(employee.userId, member.id))
+            .min(Comparator.comparing(employee -> employee.id));
+        if (existing.isPresent()) {
+            return existing;
+        }
+        Department finance = departments.values().stream()
+            .filter(department -> department.companyId == company.id)
+            .filter(department -> "财务行政".equals(department.name))
+            .min(Comparator.comparing(department -> department.id))
+            .orElseGet(() -> department(company.id, "财务行政", "FIN-ADMIN", "42000"));
+        Employee employee = employee(company.id, member.id, finance.id, member.nickname, member.email, "13800000002",
+            "财务与人事负责人", "full_time", "active", "finance_admin", "company", "2026-02-10", null,
+            "18000", "2700", "2160", "1200", "24060", "王先生 13800000010");
+        return Optional.of(employee);
     }
 
     private void ensureCompensationBenchmarkEmployees() {

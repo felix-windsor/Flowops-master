@@ -50,6 +50,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Component
 @DependsOn("singleInstanceDatabaseGuard")
 public class InMemoryStore {
+    private static final String DEMO_MEMBER_EMAIL = "member@flowops.local";
+    private static final String DEMO_MEMBER_NICKNAME = "FlowOps 团队成员";
+
     public final Map<Long, User> users = new ConcurrentHashMap<>();
     public final Map<Long, Account> accounts = new ConcurrentHashMap<>();
     public final Map<Long, Category> categories = new ConcurrentHashMap<>();
@@ -106,6 +109,7 @@ public class InMemoryStore {
         } else {
             refreshBudgetData();
         }
+        ensureDemoMemberAccount();
     }
 
     private void createSchema() {
@@ -569,6 +573,28 @@ public class InMemoryStore {
         officeRent.note = "每月办公室租金";
         recurringItems.put(officeRent.id, officeRent);
         saveRecurring(officeRent);
+    }
+
+    private void ensureDemoMemberAccount() {
+        if ("bootstrap".equals(bootstrapMode) || findUserByEmail(DEMO_MEMBER_EMAIL).isPresent()) {
+            return;
+        }
+        User demoMember = user(
+            DEMO_MEMBER_EMAIL,
+            DEMO_MEMBER_NICKNAME,
+            "🙂|#0ea5e9",
+            passwordHasher.hash(bootstrapAdminPassword),
+            Roles.USER,
+            Permissions.ALL
+        );
+        ledgers.values().stream()
+            .filter(ledger -> ledger.status == 1)
+            .min(Comparator.comparing((Ledger ledger) -> !ledger.isDefault).thenComparing(ledger -> ledger.id))
+            .ifPresent(ledger -> {
+                if (!ledgerMemberExists(ledger.id, demoMember.id)) {
+                    member(ledger.id, demoMember.id, "member");
+                }
+            });
     }
 
     private void validateBootstrapAdmin() {
