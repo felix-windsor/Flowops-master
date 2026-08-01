@@ -80,7 +80,7 @@ export default function Header() {
   });
 
   const avatarEmoji = user?.avatar?.split("|")[0] || "👤";
-  const avatarColor = user?.avatar?.split("|")[1] || "#6366f1";
+  const avatarColor = user?.avatar?.split("|")[1] || "#7c9885";
 
   const handleLogout = async () => {
     if (logoutPendingRef.current) return;
@@ -330,7 +330,7 @@ export default function Header() {
 
   const searchDroplist = (
     <div
-      className="global-search-panel overflow-hidden rounded-2xl border shadow-xl"
+      className="global-search-panel overflow-hidden border"
       style={{
         width: 520,
         maxWidth: "calc(100vw - 24px)",
@@ -438,7 +438,7 @@ export default function Header() {
 
   const notificationDroplist = (
     <div
-      className="notification-panel rounded-xl border shadow-lg"
+      className="notification-panel border"
       style={{
         width: 380,
         maxWidth: "calc(100vw - 24px)",
@@ -489,7 +489,7 @@ export default function Header() {
               className="block w-full border-b px-4 py-3 text-left transition-colors hover:bg-black/5 disabled:cursor-wait disabled:opacity-60 dark:hover:bg-white/5"
               style={{
                 borderColor: "var(--border-color)",
-                background: item.readAt ? "transparent" : "rgba(22, 93, 255, 0.06)",
+                background: item.readAt ? "transparent" : "rgba(54, 88, 71, 0.08)",
               }}
               onClick={() => openNotification(item)}
             >
@@ -518,7 +518,7 @@ export default function Header() {
 
   return (
     <header
-      className="app-header glass"
+      className="app-header"
       style={{
         borderColor: "var(--border-color)",
       }}
@@ -669,7 +669,7 @@ export default function Header() {
         >
           <button
             type="button"
-            className="flex cursor-pointer items-center gap-3 rounded-xl border-0 bg-transparent p-1 transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+            className="header-user-trigger flex cursor-pointer items-center gap-3 border-0 bg-transparent p-1 transition-colors"
             aria-label={user?.nickname || t("nav.userFallback")}
           >
             <Avatar

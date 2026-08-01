@@ -56,7 +56,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const companyOnlyPrefixes = ["/operations", "/finance", "/receipts", "/tax", "/policy-center", "/hr", "/admin"];
+    const companyOnlyPrefixes = ["/operating-workbench", "/operations", "/finance", "/receipts", "/tax", "/policy-center", "/hr", "/admin"];
     if (activeSubjectType === "household" && companyOnlyPrefixes.some((prefix) => pathname.startsWith(prefix))) {
       router.replace("/dashboard");
       return;
@@ -114,7 +114,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             paddingBottom: isMobile ? "calc(var(--mobile-nav-height) + env(safe-area-inset-bottom) + 24px)" : undefined,
           }}
         >
-          <div key={activeCompanyId || "unscoped"} className="app-main-inner">
+          <div
+            key={activeCompanyId || "unscoped"}
+            className="app-main-inner"
+          >
             {children}
           </div>
         </main>

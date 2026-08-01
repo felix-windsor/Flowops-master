@@ -57,7 +57,7 @@ export default function Sidebar() {
   }, [openGroupKeys, selectedGroupKey, validGroupKeys]);
 
   const avatarEmoji = user?.avatar?.split("|")[0] || "👤";
-  const avatarColor = user?.avatar?.split("|")[1] || "#6366f1";
+  const avatarColor = user?.avatar?.split("|")[1] || "#7c9885";
 
   const toggleGroup = (groupKey: string) => {
     setOpenGroupKeys((current) => {
@@ -74,7 +74,7 @@ export default function Sidebar() {
 
   return (
     <aside
-      className="app-sidebar h-full flex flex-col border-r glass"
+      className="app-sidebar h-full flex flex-col border-r"
       aria-label={t("appSubtitle")}
       style={{
         width: sidebarCollapsed ? 76 : 272,
@@ -82,7 +82,7 @@ export default function Sidebar() {
         transition: "width 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
       }}
     >
-      {/* Logo */}
+      {/* Brand */}
       <button
         type="button"
         className="flex w-full cursor-pointer items-center justify-between border-0 border-b bg-transparent px-4 text-left"
@@ -92,10 +92,7 @@ export default function Sidebar() {
       >
         {!sidebarCollapsed && (
           <div className="flex items-center gap-3">
-            <div
-              className="w-11 h-11 rounded-xl flex items-center justify-center text-lg font-bold text-white shadow-sm"
-              style={{ background: "linear-gradient(135deg, #2563eb 0%, #6366f1 58%, #7c3aed 100%)" }}
-            >
+            <div className="sidebar-brand-mark">
               F
             </div>
             <div>
@@ -109,10 +106,7 @@ export default function Sidebar() {
           </div>
         )}
         {sidebarCollapsed && (
-          <div
-            className="w-11 h-11 rounded-xl flex items-center justify-center text-lg font-bold text-white mx-auto shadow-sm"
-            style={{ background: "linear-gradient(135deg, #2563eb 0%, #6366f1 58%, #7c3aed 100%)" }}
-          >
+          <div className="sidebar-brand-mark mx-auto">
             F
           </div>
         )}
@@ -134,16 +128,12 @@ export default function Sidebar() {
                       aria-expanded={isGroupOpen}
                       aria-controls={`sidebar-group-${group.labelKey}`}
                       onClick={() => toggleGroup(group.labelKey)}
-                      className="group/section mb-1 flex h-8 w-full cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-2 text-left outline-none transition-all hover:bg-black/[0.025] dark:hover:bg-white/[0.04]"
-                      style={{
-                        color: isGroupActive ? "var(--color-primary-dark)" : "var(--text-color-3)",
-                        backgroundColor: "transparent",
-                      }}
+                      className="sidebar-section group/section mb-1 flex h-8 w-full cursor-pointer items-center justify-between border-0 bg-transparent px-2 text-left outline-none transition-colors"
+                      data-active={isGroupActive ? "true" : "false"}
                     >
                       <span className="flex min-w-0 items-center gap-2">
                         <span
-                          className="h-4 w-0.5 rounded-full transition-colors"
-                          style={{ backgroundColor: isGroupActive ? "var(--color-primary)" : "transparent" }}
+                          className="sidebar-section-rule h-4 w-0.5 transition-colors"
                         />
                         <span className="min-w-0 truncate text-sm font-semibold tracking-normal">
                           {t(group.labelKey)}
@@ -151,17 +141,12 @@ export default function Sidebar() {
                       </span>
                       <span className="ml-2 flex shrink-0 items-center gap-1.5 text-xs">
                         <span
-                          className="grid h-5 min-w-5 place-items-center rounded-full px-1.5"
-                          style={{
-                            backgroundColor: isGroupActive ? "rgba(99, 102, 241, 0.11)" : "var(--color-fill-1)",
-                            color: isGroupActive ? "var(--color-primary-dark)" : "var(--text-color-3)",
-                          }}
+                          className="sidebar-section-count grid h-5 min-w-5 place-items-center px-1.5"
                         >
                           {group.items.length}
                         </span>
                         <span
-                          className="grid h-5 w-5 place-items-center rounded-full transition-colors group-hover/section:bg-black/[0.04] dark:group-hover/section:bg-white/[0.06]"
-                          style={{ color: isGroupActive ? "var(--color-primary-dark)" : "var(--text-color-4)" }}
+                          className="grid h-5 w-5 place-items-center transition-colors"
                         >
                           {isGroupOpen ? <IconDown /> : <IconRight />}
                         </span>
@@ -185,26 +170,14 @@ export default function Sidebar() {
                       title={sidebarCollapsed ? label : undefined}
                       aria-current={isActive ? "page" : undefined}
                       onClick={() => router.push(item.key)}
-                      className="group relative flex h-11 w-full cursor-pointer items-center rounded-2xl border-0 bg-transparent px-2.5 text-left outline-none transition-all hover:bg-black/[0.025] dark:hover:bg-white/[0.04]"
-                      style={{
-                        color: isActive ? "var(--color-primary-dark)" : "var(--text-color-2)",
-                        backgroundColor: isActive ? "rgba(99, 102, 241, 0.115)" : "transparent",
-                        boxShadow: isActive
-                          ? "inset 0 0 0 1px rgba(99, 102, 241, 0.16), 0 8px 18px rgba(79, 70, 229, 0.08)"
-                          : "none",
-                      }}
+                      className="sidebar-nav-item group relative flex h-11 w-full cursor-pointer items-center border-0 bg-transparent px-2.5 text-left outline-none transition-colors"
+                      data-active={isActive ? "true" : "false"}
                     >
                       <span
-                        className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full transition-all"
-                        style={{ backgroundColor: isActive ? "var(--color-primary)" : "transparent" }}
+                        className="sidebar-nav-indicator absolute left-0 top-1/2 h-6 w-0.5 -translate-y-1/2 transition-all"
                       />
                       <span
-                        className="grid h-8 w-8 shrink-0 place-items-center rounded-xl transition-all group-hover:bg-black/[0.04] dark:group-hover:bg-white/[0.06]"
-                        style={{
-                          backgroundColor: isActive ? "var(--color-primary)" : "rgba(100, 116, 139, 0.08)",
-                          color: isActive ? "#ffffff" : "var(--text-color-3)",
-                          fontSize: 18,
-                        }}
+                        className="sidebar-nav-icon grid h-8 w-8 shrink-0 place-items-center transition-colors"
                       >
                         {item.icon}
                       </span>
@@ -230,7 +203,7 @@ export default function Sidebar() {
           onClick={toggleSidebar}
           aria-label={sidebarCollapsed ? t("collapseMenu") : t("collapseMenu")}
           title={t("collapseMenu")}
-          className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-transparent px-3 transition-all hover:bg-black/5 dark:hover:bg-white/5"
+          className="sidebar-collapse flex h-9 w-full cursor-pointer items-center justify-center gap-2 border-0 bg-transparent px-3 transition-colors"
           style={{ color: "var(--text-color-3)" }}
         >
           {sidebarCollapsed ? <IconMenuUnfold /> : <IconMenuFold />}

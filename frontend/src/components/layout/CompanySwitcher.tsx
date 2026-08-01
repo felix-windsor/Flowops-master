@@ -105,8 +105,8 @@ export default function CompanySwitcher() {
         taxpayerType: "小规模纳税人",
       currency: "CNY",
       country: "中国",
-      province: "广东省",
-      city: "深圳市",
+      province: "浙江省",
+      city: "杭州市",
       district: "",
     });
     setModalVisible(true);
@@ -146,7 +146,7 @@ export default function CompanySwitcher() {
   const droplist = (
     <div
       data-company-switcher-menu
-      className="overflow-hidden rounded-xl border shadow-lg"
+      className="company-switcher-menu overflow-hidden border"
       style={{ width: 360, backgroundColor: "var(--bg-color-card)", borderColor: "var(--border-color)" }}
     >
       <div
@@ -173,15 +173,16 @@ export default function CompanySwitcher() {
             <button
               key={company.id}
               type="button"
-              className="flex h-16 w-full cursor-pointer items-center gap-3 rounded-lg border-0 bg-transparent px-3 text-left transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+              className="company-switcher-option flex h-16 w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-3 text-left transition-colors"
+              data-active={isActive ? "true" : "false"}
               onClick={() => {
                 activateCompany(company);
               }}
             >
               <span
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg"
+                className="company-switcher-option-icon grid h-9 w-9 shrink-0 place-items-center"
                 style={{
-                  backgroundColor: isActive ? "var(--color-primary)" : "rgba(100, 116, 139, 0.1)",
+                  backgroundColor: isActive ? "var(--color-primary)" : "var(--color-fill-2)",
                   color: isActive ? "#fff" : "var(--text-color-3)",
                 }}
               >
@@ -224,17 +225,17 @@ export default function CompanySwitcher() {
           type="button"
           aria-label={`切换主体，当前：${activeCompany?.name || "未选择主体"}`}
           title={householdEnabled ? "切换公司或家庭主体" : "切换公司主体"}
-          className="flex h-12 w-12 cursor-pointer items-center gap-2 rounded-full border px-2 text-left shadow-sm transition-all hover:-translate-y-px hover:shadow-md md:w-auto md:min-w-[252px] md:max-w-[360px] md:pl-2 md:pr-2"
+          className="company-switcher-trigger flex h-11 w-11 cursor-pointer items-center gap-2 border px-1.5 text-left transition-colors md:w-auto md:min-w-[236px] md:max-w-[340px] md:pl-1.5 md:pr-2"
           style={{
-            borderColor: "rgba(99, 102, 241, 0.16)",
+            borderColor: "var(--border-color)",
             color: "var(--text-color-2)",
             backgroundColor: "var(--bg-color-card)",
           }}
         >
           <span
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full"
+            className="company-switcher-trigger-icon grid h-8 w-8 shrink-0 place-items-center"
             style={{
-              background: "linear-gradient(135deg, rgba(99,102,241,0.16) 0%, rgba(37,99,235,0.1) 100%)",
+              background: "var(--color-fill-2)",
               color: "var(--color-primary)",
             }}
           >
@@ -246,7 +247,7 @@ export default function CompanySwitcher() {
             </span>
             {activeCompany && (
               <span className="mt-0.5 hidden max-w-[214px] items-center gap-1 truncate text-xs leading-4 xl:flex xl:max-w-[276px]" style={{ color: "var(--text-color-3)" }}>
-                <span className="rounded-full px-1.5 py-0.5 text-[11px] leading-none" style={{ backgroundColor: "rgba(99, 102, 241, 0.09)", color: "var(--color-primary)" }}>
+                <span className="company-subject-badge px-1.5 py-0.5 text-[11px] leading-none" style={{ backgroundColor: "var(--color-fill-2)", color: "var(--color-primary)" }}>
                   {activeCompany.entityType === "household" ? t("householdSubject") : t("companySubject")}
                 </span>
                 <span className="truncate">{regionText(activeCompany, t("regionFallback"))}</span>
@@ -254,7 +255,7 @@ export default function CompanySwitcher() {
             )}
           </span>
           <span
-            className="hidden h-8 w-8 shrink-0 place-items-center rounded-full md:grid"
+            className="hidden h-8 w-8 shrink-0 place-items-center md:grid"
             style={{ backgroundColor: "rgba(100, 116, 139, 0.08)", color: "var(--text-color-3)" }}
           >
             <IconDown />
