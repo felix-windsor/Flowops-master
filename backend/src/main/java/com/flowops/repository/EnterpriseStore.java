@@ -715,7 +715,7 @@ public class EnterpriseStore {
             return;
         }
 
-        Company company = company(owner.id, "深圳市示例电商科技有限公司", DEMO_COMPANY_CREDIT_CODE, "软件与信息技术服务", "小规模纳税人", "CNY");
+        Company company = company(owner.id, "杭州市示例电商科技有限公司", DEMO_COMPANY_CREDIT_CODE, "软件与信息技术服务", "小规模纳税人", "CNY");
         Department management = department(company.id, "管理层", "CEO", "30000");
         Department finance = department(company.id, "财务行政", "FIN-ADMIN", "42000");
         Department product = department(company.id, "产品研发", "RND", "120000");
@@ -807,7 +807,7 @@ public class EnterpriseStore {
             );
             benchmarkEmployee.employeeNo = String.format(Locale.ROOT, "PAY-SAMPLE-%05d", salary);
             benchmarkEmployee.jobLevel = "薪酬测算样例";
-            benchmarkEmployee.workLocation = "深圳";
+            benchmarkEmployee.workLocation = "杭州";
             benchmarkEmployee.resumeSummary = salary + " 元工资档位样例，用于观察个人到账、公司缴费和公司总成本。";
             benchmarkEmployee.materialStatus = "complete";
             saveEmployee(benchmarkEmployee);
@@ -833,7 +833,9 @@ public class EnterpriseStore {
     }
 
     private boolean isDemoCompany(Company company) {
-        return DEMO_COMPANY_CREDIT_CODE.equals(company.creditCode) || "深圳市示例电商科技有限公司".equals(company.name);
+        return DEMO_COMPANY_CREDIT_CODE.equals(company.creditCode)
+            || "杭州市示例电商科技有限公司".equals(company.name)
+            || "深圳市示例电商科技有限公司".equals(company.name);
     }
 
     private boolean isCompensationBenchmarkEmployee(Employee employee) {
@@ -981,13 +983,23 @@ public class EnterpriseStore {
                 company.country = "中国";
                 updated = true;
             }
-            if (isBlank(company.province) && company.name != null && company.name.contains("深圳")) {
-                company.province = "广东省";
-                updated = true;
+            if (isBlank(company.province) && company.name != null) {
+                if (company.name.contains("杭州")) {
+                    company.province = "浙江省";
+                    updated = true;
+                } else if (company.name.contains("深圳")) {
+                    company.province = "广东省";
+                    updated = true;
+                }
             }
-            if (isBlank(company.city) && company.name != null && company.name.contains("深圳")) {
-                company.city = "深圳市";
-                updated = true;
+            if (isBlank(company.city) && company.name != null) {
+                if (company.name.contains("杭州")) {
+                    company.city = "杭州市";
+                    updated = true;
+                } else if (company.name.contains("深圳")) {
+                    company.city = "深圳市";
+                    updated = true;
+                }
             }
             if (isBlank(company.operatingRegion)) {
                 company.operatingRegion = regionLabel(company);
@@ -1535,8 +1547,10 @@ public class EnterpriseStore {
         company.taxpayerType = taxpayerType;
         company.currency = currency == null ? "CNY" : currency;
         company.country = "中国";
-        company.province = name != null && name.contains("深圳") ? "广东省" : "";
-        company.city = name != null && name.contains("深圳") ? "深圳市" : "";
+        company.province = name != null && name.contains("杭州") ? "浙江省"
+            : name != null && name.contains("深圳") ? "广东省" : "";
+        company.city = name != null && name.contains("杭州") ? "杭州市"
+            : name != null && name.contains("深圳") ? "深圳市" : "";
         company.district = "";
         company.registeredAddress = null;
         company.operatingRegion = regionLabel(company);
