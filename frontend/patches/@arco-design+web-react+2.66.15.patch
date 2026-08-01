@@ -1,0 +1,96 @@
+diff --git a/node_modules/@arco-design/web-react/es/_util/react-dom.js b/node_modules/@arco-design/web-react/es/_util/react-dom.js
+index 46f20bd..7515cc0 100644
+--- a/node_modules/@arco-design/web-react/es/_util/react-dom.js
++++ b/node_modules/@arco-design/web-react/es/_util/react-dom.js
+@@ -1,6 +1,6 @@
+ import { Component } from 'react';
+ import ReactDOM from 'react-dom';
+-import { isObject, isFunction, isReact18 } from './is';
++import { isObject, isFunction, isReact18, isReact19 } from './is';
+ import warning from './warning';
+ var __SECRET_INTERNALS__ = '__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED';
+ var CopyReactDOM = ReactDOM;
+@@ -95,12 +95,13 @@ export var findDOMNode = function (element, instance) {
+ };
+ // 回调children的原始 ref ，适配函数 ref or ref.current 场景
+ export var callbackOriginRef = function (children, node) {
+-    if (children && children.ref) {
+-        if (isFunction(children.ref)) {
+-            children === null || children === void 0 ? void 0 : children.ref(node);
++    var originRef = children && (isReact19 ? children.props && children.props.ref : children.ref);
++    if (originRef) {
++        if (isFunction(originRef)) {
++            originRef(node);
+         }
+-        if ('current' in children.ref) {
+-            children.ref.current = node;
++        if ('current' in originRef) {
++            originRef.current = node;
+         }
+     }
+ };
+diff --git a/node_modules/@arco-design/web-react/lib/_util/react-dom.js b/node_modules/@arco-design/web-react/lib/_util/react-dom.js
+index 6ca132d..ce09735 100644
+--- a/node_modules/@arco-design/web-react/lib/_util/react-dom.js
++++ b/node_modules/@arco-design/web-react/lib/_util/react-dom.js
+@@ -102,12 +102,13 @@ var findDOMNode = function (element, instance) {
+ exports.findDOMNode = findDOMNode;
+ // 回调children的原始 ref ，适配函数 ref or ref.current 场景
+ var callbackOriginRef = function (children, node) {
+-    if (children && children.ref) {
+-        if ((0, is_1.isFunction)(children.ref)) {
+-            children === null || children === void 0 ? void 0 : children.ref(node);
++    var originRef = children && (is_1.isReact19 ? children.props && children.props.ref : children.ref);
++    if (originRef) {
++        if ((0, is_1.isFunction)(originRef)) {
++            originRef(node);
+         }
+-        if ('current' in children.ref) {
+-            children.ref.current = node;
++        if ('current' in originRef) {
++            originRef.current = node;
+         }
+     }
+ };
+diff --git a/node_modules/@arco-design/web-react/es/_class/VirtualList/index.js b/node_modules/@arco-design/web-react/es/_class/VirtualList/index.js
+index 75f90ad..cb772fe 100644
+--- a/node_modules/@arco-design/web-react/es/_class/VirtualList/index.js
++++ b/node_modules/@arco-design/web-react/es/_class/VirtualList/index.js
+@@ -40,6 +40,6 @@ import React, { useEffect, useImperativeHandle, useRef, useMemo, useState, } from
+ import { getValidScrollTop, getCompareItemRelativeTop, getItemAbsoluteTop, getItemRelativeTop, getNodeHeight, getRangeIndex, getScrollPercentage, GHOST_ITEM_KEY, getLongestItemIndex, getLocationItem, } from './utils/itemUtil';
+ import { raf, caf } from '../../_util/raf';
+-import { isFunction, isNumber } from '../../_util/is';
++import { isFunction, isNumber, isReact19 } from '../../_util/is';
+ import usePrevious from '../../_util/hooks/usePrevious';
+ import { findListDiffIndex, getIndexByStartLoc } from './utils/algorithmUtil';
+ import Filler from './Filler';
+@@ -463,9 +463,10 @@ var VirtualList = function (props, ref) {
+                         else {
+                             heightMap[key] = getNodeHeight(ele, true);
+                         }
+                     }
+-                    if (isFunction((_a = node) === null || _a === void 0 ? void 0 : _a.ref)) {
+-                        (_b = node) === null || _b === void 0 ? void 0 : _b.ref(ele);
++                    var originRef = node && (isReact19 ? node.props && node.props.ref : node.ref);
++                    if (isFunction(originRef)) {
++                        originRef(ele);
+                     }
+                 },
+             });
+diff --git a/node_modules/@arco-design/web-react/lib/_class/VirtualList/index.js b/node_modules/@arco-design/web-react/lib/_class/VirtualList/index.js
+index d945df2..eb6e1b2 100644
+--- a/node_modules/@arco-design/web-react/lib/_class/VirtualList/index.js
++++ b/node_modules/@arco-design/web-react/lib/_class/VirtualList/index.js
+@@ -487,9 +487,10 @@ var VirtualList = function (props, ref) {
+                         else {
+                             heightMap[key] = (0, itemUtil_1.getNodeHeight)(ele, true);
+                         }
+                     }
+-                    if ((0, is_1.isFunction)((_a = node) === null || _a === void 0 ? void 0 : _a.ref)) {
+-                        (_b = node) === null || _b === void 0 ? void 0 : _b.ref(ele);
++                    var originRef = node && (is_1.isReact19 ? node.props && node.props.ref : node.ref);
++                    if ((0, is_1.isFunction)(originRef)) {
++                        originRef(ele);
+                     }
+                 },
+             });

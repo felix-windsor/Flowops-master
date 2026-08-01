@@ -6,10 +6,12 @@
     "dev": "next dev --port 33000",
     "build": "next build",
     "start": "next start --port 33000",
-    "lint": "eslint"
+    "lint": "eslint",
+    "postinstall": "patch-package",
+    "test:react19-compat": "node scripts/check-arco-react19-compat.mjs"
   },
   "dependencies": {
-    "@arco-design/web-react": "^2.66.15",
+    "@arco-design/web-react": "2.66.15",
     "axios": "^1.17.0",
     "echarts": "^6.1.0",
     "echarts-for-react": "^3.0.6",
@@ -30,6 +32,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.7",
+    "patch-package": "8.0.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
