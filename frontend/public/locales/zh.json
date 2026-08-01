@@ -42,6 +42,7 @@
   },
   "nav": {
     "dashboard": "首页",
+    "operatingWorkbench": "经营工作台",
     "approvals": "审批中心",
     "operationsOverview": "经营总览",
     "transactions": "经营流水",

@@ -1,0 +1,61 @@
+.drawer :global(.arco-drawer) {
+  color: #2f342f;
+  background: #f4f0e8;
+}
+
+.drawer :global(.arco-drawer-header) {
+  min-height: 68px;
+  padding: 18px 22px;
+  border-bottom-color: #ded8cd;
+  background: rgba(255, 253, 249, .82);
+}
+
+.drawer :global(.arco-drawer-title) {
+  color: #2f342f;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.drawer :global(.arco-drawer-body) { padding: 20px 22px 28px; }
+.drawer :global(.arco-form-label-item) { color: #635f58; font-size: 12px; font-weight: 700; }
+.drawer :global(.arco-input-wrapper),
+.drawer :global(.arco-textarea-wrapper),
+.drawer :global(.arco-picker),
+.drawer :global(.arco-select-view) {
+  border-color: #ded8cd !important;
+  border-radius: 12px !important;
+  background: #fffdf9 !important;
+  box-shadow: none !important;
+}
+.drawer :global(.arco-input-wrapper-focus),
+.drawer :global(.arco-textarea-wrapper-focus),
+.drawer :global(.arco-picker-focused),
+.drawer :global(.arco-select-view-focus) { border-color: #4f7f65 !important; }
+.drawer :global(.arco-btn-primary) { color: #fff !important; border-color: #345a47 !important; background: #345a47 !important; box-shadow: none !important; }
+.drawer :global(.arco-btn-secondary),
+.drawer :global(.arco-btn-outline) { border-color: #ded8cd !important; background: #fffdf9 !important; box-shadow: none !important; }
+.drawer :global(.transaction-type-switch) { overflow: hidden; padding: 5px; border: 1px solid #ded8cd; border-radius: 16px; background: #eae5dc; }
+.drawer :global(.transaction-type-option) { border-radius: 12px; }
+.drawer :global(.transaction-category-option) { min-height: 92px; border: 1px solid transparent; border-radius: 14px; }
+.drawer :global(.transaction-note-chip) { border-color: #ded8cd; border-radius: 999px; color: #635f58; background: #fffdf9; }
+.drawer :global(.transaction-form-actions) { position: sticky; bottom: -28px; z-index: 2; margin: 24px -22px -28px; padding: 14px 22px 18px; border-top: 1px solid #ded8cd; background: rgba(244, 240, 232, .94); backdrop-filter: blur(14px); }
+
+.intro {
+  margin-bottom: 18px;
+  padding: 16px;
+  border: 1px solid #ded8cd;
+  border-radius: 18px;
+  background: #fffdf9;
+}
+.intro span,
+.intro strong,
+.intro small { display: block; }
+.intro span { color: #aaa49a; font-size: 9px; font-weight: 800; letter-spacing: .15em; }
+.intro strong { margin: 7px 0 5px; font-size: 17px; }
+.intro small { color: #858078; font-size: 11px; line-height: 1.5; }
+
+@media (max-width: 640px) {
+  .drawer :global(.arco-drawer-header) { padding-inline: 16px; }
+  .drawer :global(.arco-drawer-body) { padding: 16px 14px 24px; }
+  .drawer :global(.transaction-form-actions) { bottom: -24px; margin: 22px -14px -24px; padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); }
+}

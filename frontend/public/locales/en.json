@@ -42,6 +42,7 @@
   },
   "nav": {
     "dashboard": "Workspace",
+    "operatingWorkbench": "Operating Workbench",
     "approvals": "Approvals",
     "operationsOverview": "Operations Overview",
     "transactions": "Business Ledger",

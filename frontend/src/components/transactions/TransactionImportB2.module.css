@@ -1,0 +1,7 @@
+.modal :global(.arco-modal) { color: #2f342f; background: #f4f0e8; }
+.modal :global(.arco-modal-header) { border-bottom-color: #ded8cd; background: rgba(255, 253, 249, .82); }
+.modal :global(.arco-modal-title) { color: #2f342f; font-weight: 800; }
+.modal :global(.arco-modal-content) { background: #f4f0e8; }
+.modal :global(.arco-btn-primary) { border-color: #345a47 !important; background: #345a47 !important; }
+.modal :global(.arco-btn-secondary),
+.modal :global(.arco-btn-outline) { border-color: #ded8cd !important; background: #fffdf9 !important; }

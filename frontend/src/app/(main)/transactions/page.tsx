@@ -9,12 +9,10 @@ import {
   IconExclamationCircle,
   IconEye,
   IconFile,
-  IconPlus,
   IconRefresh,
   IconSafe,
   IconSearch,
   IconSwap,
-  IconUpload,
 } from "@arco-design/web-react/icon";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -23,7 +21,6 @@ import { transactionApi } from "@/lib/api/transactions";
 import type { TransactionSummary } from "@/lib/api/transactions";
 import { useAppStore } from "@/lib/stores/appStore";
 import { useCategoryStore } from "@/lib/stores/categoryStore";
-import PageHeader from "@/components/common/PageHeader";
 import AmountDisplay from "@/components/common/AmountDisplay";
 import EmptyState from "@/components/common/EmptyState";
 import AppPagination from "@/components/common/AppPagination";
@@ -31,6 +28,7 @@ import TransactionFormModal, { type TransactionFormMode } from "@/components/tra
 import TransactionImportModal from "@/components/transactions/TransactionImportModal";
 import { formatAmount, formatDate, formatDateTime } from "@/lib/utils/format";
 import type { Account, Transaction, TransactionQuery, TransactionType } from "@/lib/types";
+import styles from "./TransactionsB2.module.css";
 
 type LedgerView = "all" | "income" | "expense" | "large";
 
@@ -70,6 +68,15 @@ const requestErrorMessage = (error: unknown, fallback: string) => {
   return fallback;
 };
 
+const loadErrorMessage = (error: unknown, fallback: string) => {
+  const status = error && typeof error === "object" && "response" in error
+    ? (error as { response?: { status?: number } }).response?.status
+    : undefined;
+  if (status === 401) return "登录状态已失效，正在跳转登录页。";
+  if (status === 403) return "当前角色没有查看经营流水的权限。";
+  return requestErrorMessage(error, fallback);
+};
+
 const isPendingCollection = (tx: Transaction) =>
   tx.type === 1 && /待回款|应收|未回款|尾款|分期|验收后|交付后|回款中/.test(transactionText(tx));
 
@@ -105,6 +112,21 @@ export default function TransactionsPage() {
   const appliedMinAmount = normalizeAmountFilter(searchParams.get("minAmount"));
   const appliedMaxAmount = normalizeAmountFilter(searchParams.get("maxAmount"));
   const appliedView = normalizeLedgerView(searchParams.get("view"));
+  const requestedAction = searchParams.get("action");
+  const requestedTransactionId = searchParams.get("transactionId");
+  const parsedRequestedTransactionId = requestedTransactionId ? Number(requestedTransactionId) : null;
+  const validRequestedTransactionId = parsedRequestedTransactionId
+    && Number.isInteger(parsedRequestedTransactionId)
+    && parsedRequestedTransactionId > 0
+    ? parsedRequestedTransactionId
+    : null;
+  const requestedFormMode: TransactionFormMode | null = requestedAction === "new"
+    ? "create"
+    : requestedAction === "edit" && validRequestedTransactionId
+      ? "edit"
+      : requestedAction === "refund" && validRequestedTransactionId
+        ? "refund"
+        : null;
   const appliedType = appliedTypeFilter === "all" ? undefined : Number(appliedTypeFilter) as TransactionType;
   const viewType = appliedView === "income" ? 1 : appliedView === "expense" ? 2 : undefined;
   const effectiveType = appliedType || viewType as TransactionType | undefined;
@@ -130,14 +152,14 @@ export default function TransactionsPage() {
   const [minAmount, setMinAmount] = useState(initialMinAmount);
   const [maxAmount, setMaxAmount] = useState(initialMaxAmount);
   const [viewFilter, setViewFilter] = useState<LedgerView>(initialView);
-  const [formVisible, setFormVisible] = useState(false);
-  const [formMode, setFormMode] = useState<TransactionFormMode>("create");
-  const [activeTransactionId, setActiveTransactionId] = useState<number | null>(null);
+  const [formVisible, setFormVisible] = useState(Boolean(requestedFormMode));
+  const [formMode, setFormMode] = useState<TransactionFormMode>(requestedFormMode || "create");
+  const [activeTransactionId, setActiveTransactionId] = useState<number | null>(validRequestedTransactionId);
   const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
   const [importVisible, setImportVisible] = useState(false);
   const hasLoadedRef = useRef(false);
   const loadedSubjectRef = useRef<number | null>(activeCompanyId);
-  const handledActionRef = useRef("");
+  const handledActionRef = useRef(requestedFormMode ? `${requestedFormMode}:${validRequestedTransactionId || "new"}` : "");
 
   const query = useMemo<TransactionQuery>(() => ({
     page: pageIndex,
@@ -187,8 +209,8 @@ export default function TransactionsPage() {
       setTotal(listRes.data.totalElements);
       setSummaryData(summaryRes.data);
       hasLoadedRef.current = true;
-    } catch {
-      setLoadError(t("loadFailed"));
+    } catch (error) {
+      setLoadError(loadErrorMessage(error, t("loadFailed")));
       Message.error("经营流水加载失败");
     } finally {
       setInitialLoading(false);
@@ -226,8 +248,8 @@ export default function TransactionsPage() {
         setTotal(listRes.data.totalElements);
         setSummaryData(summaryRes.data);
         hasLoadedRef.current = true;
-      } catch {
-        if (!cancelled) setLoadError(t("loadFailed"));
+      } catch (error) {
+        if (!cancelled) setLoadError(loadErrorMessage(error, t("loadFailed")));
       } finally {
         if (!cancelled) {
           setInitialLoading(false);
@@ -267,35 +289,21 @@ export default function TransactionsPage() {
   }, [activeCompanyId]);
 
   useEffect(() => {
-    const action = searchParams.get("action");
-    const rawTransactionId = searchParams.get("transactionId");
-    const parsedTransactionId = rawTransactionId ? Number(rawTransactionId) : null;
-    const validTransactionId = parsedTransactionId && Number.isInteger(parsedTransactionId) && parsedTransactionId > 0
-      ? parsedTransactionId
-      : null;
-    const mode: TransactionFormMode | null = action === "new"
-      ? "create"
-      : action === "edit" && validTransactionId
-        ? "edit"
-        : action === "refund" && validTransactionId
-          ? "refund"
-          : null;
-
-    if (!mode) {
+    if (!requestedFormMode) {
       handledActionRef.current = "";
       return;
     }
 
-    const actionKey = `${mode}:${validTransactionId || "new"}`;
+    const actionKey = `${requestedFormMode}:${validRequestedTransactionId || "new"}`;
     if (handledActionRef.current === actionKey) return;
     handledActionRef.current = actionKey;
     const timer = window.setTimeout(() => {
-      setFormMode(mode);
-      setActiveTransactionId(validTransactionId);
+      setFormMode(requestedFormMode);
+      setActiveTransactionId(validRequestedTransactionId);
       setFormVisible(true);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [searchParams]);
+  }, [requestedFormMode, validRequestedTransactionId]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -443,6 +451,11 @@ export default function TransactionsPage() {
     setFormMode(mode);
     setActiveTransactionId(transactionId || null);
     setFormVisible(true);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("action", mode === "create" ? "new" : mode);
+    if (transactionId) params.set("transactionId", String(transactionId));
+    else params.delete("transactionId");
+    router.replace(`/transactions?${params.toString()}`, { scroll: false });
   };
 
   const closeForm = () => {
@@ -525,60 +538,53 @@ export default function TransactionsPage() {
   };
 
   const renderActions = (tx: Transaction) => (
-    <div className="flex items-center justify-center gap-1">
-      <Button
+    <div className={styles.actions}>
+      <button
+        type="button"
+        className={styles.iconButton}
         aria-label={`${t("viewAction")} #${tx.id}`}
         title={t("viewAction")}
-        type="text"
-        size="mini"
-        icon={<IconEye />}
         onClick={(event) => {
           event.stopPropagation();
           setSelectedTransaction(tx);
         }}
-        style={{ color: "var(--text-color-3)" }}
-      />
+      ><IconEye /></button>
       {tx.type !== 3 && (
-        <Button
+        <button
+          type="button"
+          className={styles.iconButton}
           aria-label={`${t("editAction")} #${tx.id}`}
           title={t("editAction")}
-          type="text"
-          size="mini"
-          icon={<IconEdit />}
           onClick={(event) => {
             event.stopPropagation();
             openForm("edit", tx.id);
           }}
-          style={{ color: "var(--text-color-3)" }}
-        />
+        ><IconEdit /></button>
       )}
       {tx.type === 2 && tx.isRefundable && (
-        <Button
+        <button
+          type="button"
+          className={styles.iconButton}
           aria-label={`${t("refundAction")} #${tx.id}`}
           title={t("refundAction")}
-          type="text"
-          size="mini"
-          icon={<IconRefresh />}
           onClick={(event) => {
             event.stopPropagation();
             openForm("refund", tx.id);
           }}
-          style={{ color: "var(--color-warning)" }}
-        />
+        ><IconRefresh /></button>
       )}
-      <Button
+      <button
+        type="button"
+        className={styles.iconButton}
+        data-danger="true"
         aria-label={`${tx.type === 3 ? "撤销退款" : t("deleteAction")} #${tx.id}`}
         title={tx.type !== 3 && tx.refundedAmount > 0 ? "请先撤销关联退款" : tx.type === 3 ? "撤销退款" : t("deleteAction")}
-        type="text"
-        size="mini"
-        status="danger"
         disabled={tx.type !== 3 && tx.refundedAmount > 0}
-        icon={<IconDelete />}
         onClick={(event) => {
           event.stopPropagation();
           handleDelete(tx);
         }}
-      />
+      ><IconDelete /></button>
     </div>
   );
 
@@ -591,7 +597,7 @@ export default function TransactionsPage() {
     },
     { label: t("summaryRows"), value: <span className="text-lg font-semibold">{summary.rows}</span> },
     { label: t("summaryLarge"), value: <span className="text-lg font-semibold text-red-500">{summary.largeCount}</span> },
-    { label: t("summaryReview"), value: <span className="text-lg font-semibold" style={{ color: "var(--color-warning)" }}>{summary.reviewCount}</span> },
+    { label: t("summaryReview"), value: <span className="text-lg font-semibold" style={{ color: "var(--b2-amber)" }}>{summary.reviewCount}</span> },
   ];
 
   const operatingCards = [
@@ -642,35 +648,34 @@ export default function TransactionsPage() {
   const renderFlagTags = (tx: Transaction) => {
     const flags = transactionFlags(tx);
     if (flags.length === 0) {
-      return <Tag color="gray">{t("normalTag")}</Tag>;
+      return <span className={styles.tag}>{t("normalTag")}</span>;
     }
     return flags.map((flag) => (
-      <Tag key={flag.key} color={flag.color} size="small">
+      <span
+        key={flag.key}
+        className={styles.tag}
+        data-tone={flag.color === "red" ? "danger" : flag.color === "green" || flag.color === "cyan" ? "success" : "warning"}
+      >
         {flag.label}
-      </Tag>
+      </span>
     ));
   };
 
   return (
-    <div className="mx-auto max-w-7xl animate-fade-in">
-      <PageHeader
-        title={isHousehold ? "家庭收支" : t("title")}
-        subtitle={isHousehold ? "家庭收入、支出、退款、账户与预算的生活台账" : t("ledgerSubtitle")}
-        icon={<IconSwap />}
-        extra={
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            {refreshing && <Tag color="arcoblue" role="status" aria-live="polite">{t("refreshing")}</Tag>}
-            <Button icon={<IconUpload />} onClick={() => setImportVisible(true)}>批量导入</Button>
-            <Button
-              type="primary"
-              icon={<IconPlus />}
-              onClick={() => openForm("create")}
-            >
-              {isHousehold ? "记一笔" : t("new")}
-            </Button>
-          </div>
-        }
-      />
+    <div className={styles.page}>
+      <div className={styles.hero}>
+        <div>
+          <span className={styles.eyebrow}>LIVE LEDGER · COMPANY SCOPE</span>
+          <h1>{isHousehold ? "每一笔生活收支，都有清晰去向。" : "把经营流水变成可行动的现金线索。"}</h1>
+          <p>{isHousehold ? "家庭收入、支出、退款、账户与预算的生活台账。" : "真实数据来自 `/transactions` 与 `/transactions/summary`；筛选条件、分页和表单状态都保留在正式前端中。"}</p>
+        </div>
+        <div className={styles.heroActions}>
+          {refreshing ? <span className={styles.filterStatus} role="status">正在刷新真实数据…</span> : null}
+          <button type="button" className={styles.button} onClick={refreshData} disabled={refreshing}>刷新</button>
+          <button type="button" className={styles.button} onClick={() => setImportVisible(true)}>批量导入 CSV</button>
+          <button type="button" className={styles.buttonPrimary} onClick={() => openForm("create")}>＋ 记一笔</button>
+        </div>
+      </div>
 
       <div className="metric-grid metric-wrap-until-lg grid grid-cols-2 lg:grid-cols-6">
         {summaryCards.map((item) => (
@@ -998,6 +1003,7 @@ export default function TransactionsPage() {
       )}
 
       <Drawer
+        className={styles.detailDrawer}
         title={t("detailTitle")}
         visible={!!selectedTransaction}
         width="min(440px, 100vw)"

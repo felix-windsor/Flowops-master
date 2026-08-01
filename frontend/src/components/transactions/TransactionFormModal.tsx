@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Button, DatePicker, Form, Grid, Input, Message, Modal, Select, Tag } from "@arco-design/web-react";
+import { Button, DatePicker, Drawer, Form, Grid, Input, Message, Modal, Select, Tag } from "@arco-design/web-react";
 import { IconExclamationCircle, IconRefresh } from "@arco-design/web-react/icon";
 import { useRouter } from "next/navigation";
 import { transactionApi } from "@/lib/api/transactions";
@@ -10,6 +10,7 @@ import { useAppStore } from "@/lib/stores/appStore";
 import { useCategoryStore } from "@/lib/stores/categoryStore";
 import { formatAmount } from "@/lib/utils/format";
 import type { Account, CreateTransactionDTO, Transaction, UpdateTransactionDTO } from "@/lib/types";
+import styles from "./TransactionFormB2.module.css";
 
 const FormItem = Form.Item;
 const { Row, Col } = Grid;
@@ -216,7 +217,7 @@ export default function TransactionFormModal({
     form.setFieldValue("categoryId", undefined);
   };
 
-  const handleSubmit = async (values: TransactionFormValues) => {
+  const commitSubmit = async (values: TransactionFormValues) => {
     if (submitBlocked || submitting) return;
     setSubmitting(true);
     try {
@@ -268,18 +269,36 @@ export default function TransactionFormModal({
     }
   };
 
+  const handleSubmit = (values: TransactionFormValues) => {
+    if (submitBlocked || submitting) return;
+    const action = isRefund ? "发起退款" : isEdit ? "保存修改" : type === 1 ? "记录收入" : "记录成本";
+    const amount = formatAmount(Number(values.amount || 0));
+    Modal.confirm({
+      title: `确认${action}`,
+      content: `将${action} ${amount}${values.note?.trim() ? `，备注：${values.note.trim()}` : ""}。确认提交到当前公司账本吗？`,
+      okText: `确认${action}`,
+      cancelText: "返回检查",
+      onOk: () => commitSubmit(values),
+    });
+  };
+
   return (
-    <Modal
-      className="transaction-entry-modal"
+    <Drawer
+      className={styles.drawer}
       title={title}
       visible={visible}
       onCancel={requestClose}
       footer={null}
       maskClosable={!submitting}
       escToExit={!submitting}
-      style={{ width: 760, maxWidth: "calc(100vw - 24px)" }}
+      width="min(720px, 100vw)"
       unmountOnExit
     >
+      <div className={styles.intro}>
+        <span>{isRefund ? "REFUND WORKFLOW" : isEdit ? "EDIT LEDGER" : "NEW LEDGER ENTRY"}</span>
+        <strong>{isRefund ? "基于原流水发起退款" : isEdit ? "修正一笔真实经营记录" : "让每一笔资金变化都有清晰依据"}</strong>
+        <small>账户、分类、公司范围和鉴权均来自正式前端上下文。</small>
+      </div>
       {detailError ? (
         <ResourceNotice
           tone="danger"
@@ -366,7 +385,7 @@ export default function TransactionFormModal({
               data-tone="expense"
               className="transaction-type-option flex-1 py-3 text-center font-medium transition-all"
               style={{
-                backgroundColor: type === 2 ? "var(--color-danger)" : "transparent",
+                backgroundColor: type === 2 ? "#b76850" : "transparent",
                 color: type === 2 ? "#fff" : "var(--text-color-3)",
                 border: "none",
               }}
@@ -382,7 +401,7 @@ export default function TransactionFormModal({
               data-tone="income"
               className="transaction-type-option flex-1 py-3 text-center font-medium transition-all"
               style={{
-                backgroundColor: type === 1 ? "var(--color-success)" : "transparent",
+                backgroundColor: type === 1 ? "#4f7f65" : "transparent",
                 color: type === 1 ? "#fff" : "var(--text-color-3)",
                 border: "none",
               }}
@@ -528,9 +547,7 @@ export default function TransactionFormModal({
               height: 48,
               borderRadius: 14,
               fontWeight: 600,
-              background: type === 1 && !isRefund
-                ? "linear-gradient(135deg, #10b981 0%, #059669 100%)"
-                : "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)",
+              background: type === 1 && !isRefund ? "#345a47" : "#b76850",
               border: "none",
             }}
           >
@@ -538,7 +555,7 @@ export default function TransactionFormModal({
           </Button>
         </div>
       </Form>
-    </Modal>
+    </Drawer>
   );
 }
 

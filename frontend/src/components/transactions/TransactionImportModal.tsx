@@ -5,6 +5,7 @@ import { Button, Message, Modal, Switch, Tag, Upload } from "@arco-design/web-re
 import { IconCheckCircle, IconDownload, IconExclamationCircle, IconUpload } from "@arco-design/web-react/icon";
 import { transactionApi, type TransactionImportResult } from "@/lib/api/transactions";
 import { formatAmount } from "@/lib/utils/format";
+import styles from "./TransactionImportB2.module.css";
 
 type Props = {
   visible: boolean;
@@ -68,7 +69,7 @@ export default function TransactionImportModal({ visible, onClose, onSuccess }: 
     }
   };
 
-  const commitImport = async () => {
+  const performImport = async () => {
     if (!file || !preview || preview.invalidRows > 0) return;
     setImporting(true);
     try {
@@ -88,8 +89,21 @@ export default function TransactionImportModal({ visible, onClose, onSuccess }: 
     }
   };
 
+  const commitImport = () => {
+    if (!file || !preview || preview.invalidRows > 0) return;
+    const importCount = skipDuplicates ? preview.validRows - preview.duplicateRows : preview.validRows;
+    Modal.confirm({
+      title: "确认批量导入",
+      content: `将向当前公司账本写入 ${importCount} 笔流水${skipDuplicates ? "，疑似重复项会被跳过" : ""}。确认继续吗？`,
+      okText: "确认导入",
+      cancelText: "返回检查",
+      onOk: performImport,
+    });
+  };
+
   return (
     <Modal
+      className={styles.modal}
       title="批量导入经营流水"
       visible={visible}
       style={{ width: "min(980px, calc(100vw - 24px))" }}
@@ -182,7 +196,7 @@ export default function TransactionImportModal({ visible, onClose, onSuccess }: 
               <span>{preview ? preview.invalidRows ? "请修正所有错误行后重新预检。" : "预检通过。确认后将在一个事务中写入流水并同步账户余额。" : "选择文件后会先执行格式、归属、金额、日期和重复校验，不会立即写入。"}</span>
             </div>
           </div>
-          <Button type="primary" loading={importing} disabled={!preview || preview.invalidRows > 0 || preview.validRows === 0} onClick={() => void commitImport()} long>
+          <Button type="primary" loading={importing} disabled={!preview || preview.invalidRows > 0 || preview.validRows === 0} onClick={commitImport} long>
             {importing ? "正在事务化导入" : `确认导入${preview ? ` ${skipDuplicates ? preview.validRows - preview.duplicateRows : preview.validRows} 笔` : ""}`}
           </Button>
           <Button disabled={importing} onClick={onClose} long>取消</Button>

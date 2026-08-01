@@ -36,6 +36,7 @@ const companyNavigation: NavigationGroup[] = [
     labelKey: "workspaceGroup",
     items: [
       { key: "/dashboard", labelKey: "dashboard", icon: <IconHome />, keywords: ["首页", "工作台", "home", "workspace"], module: "workspace" },
+      { key: "/operating-workbench", labelKey: "operatingWorkbench", icon: <IconDashboard />, keywords: ["B2", "经营工作台", "运营工作台", "operating", "workbench"], module: "workspace" },
       { key: "/approvals", labelKey: "approvals", icon: <IconCheckCircle />, keywords: ["审批", "待办", "报销", "付款", "approval", "workflow"], module: "approvals", anyPermission: ["approval.manage"] },
     ],
   },

@@ -32,6 +32,7 @@
   },
   "nav": {
     "dashboard": "首页",
+    "operatingWorkbench": "B2 经营工作台",
     "approvals": "审批中心",
     "transactions": "经营流水",
     "newTransaction": "录入流水",
